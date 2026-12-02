@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>夜市脆皮臭豆腐 — Dual-Phone Live Sync Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="pres-toolbar" class="pres-toolbar">
+    <div class="toolbar-left">
+      <span class="toolbar-dot" aria-hidden="true"></span>
+      <h1 class="toolbar-title">夜市脆皮臭豆腐 — Dual-Phone Live Sync</h1>
+    </div>
+    <div class="toolbar-actions">
+      <div class="view-mode-group" role="group" aria-label="檢視模式">
+        <button id="btn-mode-dual" class="tb-btn active" type="button">雙機並排</button>
+        <button id="btn-mode-single" class="tb-btn" type="button">單機切換</button>
+      </div>
+      <button id="btn-reset" class="tb-btn tb-btn-outline" type="button">重置流程</button>
+      <button id="btn-hide-tb" class="tb-btn tb-btn-outline" type="button" title="按 H 鍵可重新顯示">隱藏工具列 (H)</button>
+    </div>
+  </header>
+
+  <button id="btn-show-tb" class="show-tb-pill hidden" type="button" title="顯示工具列 (H)">顯示工具列</button>
+
+  <nav id="phone-switcher" class="phone-switcher hidden" aria-label="切換手機畫面">
+    <button id="switch-cust" class="switch-pill active" type="button">
+      顧客手機
+      <span id="badge-cust" class="unread-dot hidden" aria-hidden="true"></span>
+    </button>
+    <button id="switch-merch" class="switch-pill" type="button">
+      店家後台
+      <span id="badge-merch" class="unread-dot hidden" aria-hidden="true"></span>
+    </button>
+  </nav>
+
+  <main id="stage-wrap" class="stage-wrap">
+    <div id="dual-stage" class="dual-stage">
+      <section class="phone-col" data-phone="customer">
+        <div class="phone-caption">顧客端 · Customer Phone <span id="cap-cust-step" class="cap-tag">Step01</span></div>
+        <div id="customer-phone" class="phone-shell" aria-label="顧客手機模擬器"></div>
+      </section>
+
+      <section class="phone-col" data-phone="merchant">
+        <div class="phone-caption">商家端 · Merchant Phone <span id="cap-merch-tab" class="cap-tag">Tab1Idle</span></div>
+        <div id="merchant-phone" class="phone-shell" aria-label="商家後台模擬器"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
