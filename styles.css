@@ -1565,3 +1565,116 @@ button {
   align-items: center;
   gap: 10px;
 }
+
+/* Compact Fast POS (No-Scroll) */
+.merch-body.pos-compact {
+  padding: 10px 14px;
+  gap: 8px;
+}
+
+.pos-compact .pos-header-bar {
+  padding: 8px 12px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.pos-compact .menu-card {
+  padding: 8px 12px;
+  gap: 8px;
+  border-radius: 14px;
+}
+
+.pos-compact .menu-toggle-btn {
+  min-height: 36px;
+  gap: 1px;
+}
+
+.pos-compact .menu-name {
+  font-size: 14px;
+}
+
+.pos-compact .menu-price {
+  font-size: 11px;
+}
+
+.pos-compact .stepper {
+  gap: 4px;
+  padding: 2px;
+  border-radius: 10px;
+}
+
+.pos-compact .step-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.pos-compact .step-qty {
+  min-width: 20px;
+  font-size: 13px;
+}
+
+.pos-compact .menu-options {
+  padding-top: 7px;
+  gap: 6px;
+}
+
+.pos-compact .opt-group-label {
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.pos-compact .chip-row {
+  gap: 5px;
+}
+
+.pos-compact .chip {
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.pos-compact .pos-checkout-card {
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pos-compact .pos-pay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pos-compact .pos-pay-row .segmented {
+  flex: 1;
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.pos-compact .pos-pay-row .seg-btn {
+  min-height: 32px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.pos-compact .cta-btn {
+  min-height: 44px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+
+@media (max-width: 768px) {
+  .merch-body.pos-compact {
+    padding: 10px calc(14px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+  }
+}

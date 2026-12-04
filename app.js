@@ -3,13 +3,29 @@
 
   const PRICES = { tofu: 80, doubao: 60, kimchi: 40 };
   const MENU_ITEMS = [
-    { key: 'tofu', name: '招牌現炸脆皮臭豆腐', shortName: '臭豆腐', price: 80, hasFry: true, badge: '主打', sub: '點擊展開選擇炸度/辣度/蒜泥' },
-    { key: 'doubao', name: '泡菜豆包', shortName: '豆包', price: 60, hasFry: true, badge: null, sub: '點擊展開客製選項' },
-    { key: 'kimchi', name: '單點泡菜', shortName: '泡菜', price: 40, hasFry: false, badge: null, sub: '免炸 • 點擊展開選辣度/蒜泥' }
+    { key: 'tofu', name: '招牌現炸脆皮臭豆腐', shortName: '臭豆腐', price: 80, hasFry: true, hasCustom: true, badge: '主打', sub: '點擊展開選擇炸度/辣度/蒜泥' },
+    { key: 'doubao', name: '泡菜豆包', shortName: '豆包', price: 60, hasFry: true, hasCustom: true, badge: null, sub: '點擊展開客製選項' },
+    { key: 'kimchi', name: '單點泡菜', shortName: '泡菜', price: 40, hasFry: false, hasCustom: false, badge: null, sub: '免炸 • 固定風味（免客製）' }
   ];
   const FRY_OPTIONS = ['正常（外酥內嫩）', '酥一點（金黃脆口）'];
   const SPICE_OPTIONS = ['不辣', '微辣', '小辣', '中辣', '大辣'];
   const GARLIC_OPTIONS = ['正常蒜', '多蒜', '素食不加'];
+
+  function createDefaultPosDraft(soldOut = { tofu: false, doubao: false, kimchi: false }) {
+    return {
+      posQty: {
+        tofu: soldOut.tofu ? 0 : 1,
+        doubao: 0,
+        kimchi: 0
+      },
+      posExpandedItem: !soldOut.tofu ? 'tofu' : (!soldOut.doubao ? 'doubao' : null),
+      posPaymentMethod: 'Cash',
+      posSpecs: {
+        tofu: { fry: FRY_OPTIONS[0], spice: '小辣', garlic: '正常蒜' },
+        doubao: { fry: FRY_OPTIONS[0], spice: '微辣', garlic: '正常蒜' }
+      }
+    };
+  }
 
   function createInitialState() {
     return {
@@ -26,11 +42,11 @@
       expandedItem: 'tofu',
       specs: {
         tofu: { fry: FRY_OPTIONS[0], spice: '小辣', garlic: '正常蒜' },
-        doubao: { fry: FRY_OPTIONS[0], spice: '微辣', garlic: '正常蒜' },
-        kimchi: { spice: '微辣', garlic: '正常蒜' }
+        doubao: { fry: FRY_OPTIONS[0], spice: '微辣', garlic: '正常蒜' }
       },
-      posItem: 'tofu',
-      posSpecs: { fry: FRY_OPTIONS[0], spice: '小辣', garlic: '正常蒜' },
+      posOrderNumber: 48,
+      ...createDefaultPosDraft(),
+      posQueue: [],
       custOverlay: null, // null | 'dinein'
       merchOverlay: null, // null | 'thermal' | 'control' | 'close-confirm' | 'settlement'
       dailyLedger: {
@@ -112,11 +128,6 @@
     };
   }
 
-  function getFirstAvailableItem() {
-    const found = MENU_ITEMS.find(item => !state.soldOut[item.key]);
-    return found ? found.key : null;
-  }
-
   function getTotals() {
     const tQty = state.soldOut.tofu ? 0 : state.qtyTofu;
     const dQty = state.soldOut.doubao ? 0 : state.qtyDoubao;
@@ -129,23 +140,45 @@
     return { totalQty, totalPrice, tQty, dQty, kQty };
   }
 
-  function formatOrderSummary() {
+  function getPosTotals() {
+    const tQty = state.soldOut.tofu ? 0 : state.posQty.tofu;
+    const dQty = state.soldOut.doubao ? 0 : state.posQty.doubao;
+    const kQty = state.soldOut.kimchi ? 0 : state.posQty.kimchi;
+    const totalQty = tQty + dQty + kQty;
+    const totalPrice =
+      tQty * PRICES.tofu +
+      dQty * PRICES.doubao +
+      kQty * PRICES.kimchi;
+    return { totalQty, totalPrice, tQty, dQty, kQty };
+  }
+
+  function formatOrderSummaryFrom(qtys, specsMap) {
     const parts = [];
-    if (!state.soldOut.tofu && state.qtyTofu > 0) {
-      const s = state.specs.tofu;
+    if (!state.soldOut.tofu && qtys.tofu > 0) {
+      const s = specsMap.tofu;
       const fryShort = s.fry.startsWith('正常') ? '正常炸' : '酥一點';
-      parts.push(`招牌現炸脆皮臭豆腐（${fryShort} / ${s.spice} / ${s.garlic}）× ${state.qtyTofu}`);
+      parts.push(`招牌現炸脆皮臭豆腐（${fryShort} / ${s.spice} / ${s.garlic}）× ${qtys.tofu}`);
     }
-    if (!state.soldOut.doubao && state.qtyDoubao > 0) {
-      const s = state.specs.doubao;
+    if (!state.soldOut.doubao && qtys.doubao > 0) {
+      const s = specsMap.doubao;
       const fryShort = s.fry.startsWith('正常') ? '正常炸' : '酥一點';
-      parts.push(`泡菜豆包（${fryShort} / ${s.spice} / ${s.garlic}）× ${state.qtyDoubao}`);
+      parts.push(`泡菜豆包（${fryShort} / ${s.spice} / ${s.garlic}）× ${qtys.doubao}`);
     }
-    if (!state.soldOut.kimchi && state.qtyKimchi > 0) {
-      const s = state.specs.kimchi;
-      parts.push(`單點泡菜（${s.spice} / ${s.garlic}）× ${state.qtyKimchi}`);
+    if (!state.soldOut.kimchi && qtys.kimchi > 0) {
+      parts.push(`單點泡菜 × ${qtys.kimchi}`);
     }
     return parts.length ? parts.join('、') : '尚未選擇餐點';
+  }
+
+  function formatOrderSummary() {
+    return formatOrderSummaryFrom(
+      { tofu: state.qtyTofu, doubao: state.qtyDoubao, kimchi: state.qtyKimchi },
+      state.specs
+    );
+  }
+
+  function formatPosOrderSummary() {
+    return formatOrderSummaryFrom(state.posQty, state.posSpecs);
   }
 
   function formatCompactItems() {
@@ -157,13 +190,17 @@
   }
 
   function getPrimaryTags() {
-    const s = (!state.soldOut.tofu && state.qtyTofu > 0)
-      ? state.specs.tofu
-      : (!state.soldOut.doubao && state.qtyDoubao > 0)
-        ? state.specs.doubao
-        : state.specs.kimchi;
-    const fryShort = s.fry ? (s.fry.startsWith('正常') ? '正常炸' : '酥一點') : '免炸';
-    return [fryShort, s.spice, s.garlic];
+    if (!state.soldOut.tofu && state.qtyTofu > 0) {
+      const s = state.specs.tofu;
+      const fryShort = s.fry.startsWith('正常') ? '正常炸' : '酥一點';
+      return [fryShort, s.spice, s.garlic];
+    }
+    if (!state.soldOut.doubao && state.qtyDoubao > 0) {
+      const s = state.specs.doubao;
+      const fryShort = s.fry.startsWith('正常') ? '正常炸' : '酥一點';
+      return [fryShort, s.spice, s.garlic];
+    }
+    return ['免炸', '固定風味'];
   }
 
   function updateUnreadUI() {
@@ -315,7 +352,7 @@
 
       const menuCardsHTML = MENU_ITEMS.map(item => {
         const itemSoldOut = state.soldOut[item.key];
-        const isExp = state.expandedItem === item.key && !itemSoldOut;
+        const isExp = item.hasCustom && state.expandedItem === item.key && !itemSoldOut;
         const itemQty = qtyMap[item.key];
         if (itemSoldOut) {
           return `
@@ -332,23 +369,34 @@
             </div>
           `;
         }
-        return `
-          <div class="menu-card ${isExp ? 'expanded' : ''}">
-            <div class="menu-head">
+        const headInfoHTML = item.hasCustom
+          ? `
               <button class="menu-toggle-btn" type="button" data-action="toggle-item" data-item="${item.key}">
                 <div class="menu-name-row">
                   <span class="menu-name">${item.name} ${isExp ? '▾' : '▸'}</span>
                   ${item.badge ? `<span class="pill pill-amber">${item.badge}</span>` : ''}
                 </div>
                 <div class="menu-price">NT$ ${item.price} • ${isExp ? '點擊收合' : item.sub}</div>
-              </button>
+              </button>`
+          : `
+              <div class="menu-toggle-btn" style="cursor:default;">
+                <div class="menu-name-row">
+                  <span class="menu-name">${item.name}</span>
+                  ${item.badge ? `<span class="pill pill-amber">${item.badge}</span>` : ''}
+                </div>
+                <div class="menu-price">NT$ ${item.price} • ${item.sub}</div>
+              </div>`;
+        return `
+          <div class="menu-card ${isExp ? 'expanded' : ''}">
+            <div class="menu-head">
+              ${headInfoHTML}
               <div class="stepper">
                 <button class="step-btn" type="button" data-action="qty" data-item="${item.key}" data-delta="-1">−</button>
                 <span class="step-qty">${itemQty}</span>
                 <button class="step-btn plus" type="button" data-action="qty" data-item="${item.key}" data-delta="1">+</button>
               </div>
             </div>
-            ${isExp ? renderCustomOptions(item.key, item.hasFry) : ''}
+            ${isExp ? renderCustomOptions(item.key, item.hasFry, false) : ''}
           </div>
         `;
       }).join('');
@@ -554,27 +602,29 @@
     $capCust.textContent = step;
   }
 
-  function renderCustomOptions(itemKey, hasFry) {
-    const s = state.specs[itemKey];
+  function renderCustomOptions(itemKey, hasFry, isPos = false) {
+    const s = isPos ? state.posSpecs[itemKey] : state.specs[itemKey];
+    if (!s) return '';
+    const action = isPos ? 'pos-spec' : 'spec';
     return `
       <div class="menu-options">
         ${hasFry ? `
           <div>
             <div class="opt-group-label">炸度（必選）</div>
             <div class="chip-row">
-              ${FRY_OPTIONS.map(opt => `<button class="chip ${s.fry === opt ? 'selected' : ''}" type="button" data-action="spec" data-item="${itemKey}" data-key="fry" data-val="${opt}">${opt}</button>`).join('')}
+              ${FRY_OPTIONS.map(opt => `<button class="chip ${s.fry === opt ? 'selected' : ''}" type="button" data-action="${action}" data-item="${itemKey}" data-key="fry" data-val="${opt}">${opt}</button>`).join('')}
             </div>
           </div>` : ''}
         <div>
           <div class="opt-group-label">辣度（手工辣椒醬）</div>
           <div class="chip-row">
-            ${SPICE_OPTIONS.map(opt => `<button class="chip ${s.spice === opt ? 'selected' : ''}" type="button" data-action="spec" data-item="${itemKey}" data-key="spice" data-val="${opt}">${opt}</button>`).join('')}
+            ${SPICE_OPTIONS.map(opt => `<button class="chip ${s.spice === opt ? 'selected' : ''}" type="button" data-action="${action}" data-item="${itemKey}" data-key="spice" data-val="${opt}">${opt}</button>`).join('')}
           </div>
         </div>
         <div>
           <div class="opt-group-label">蒜泥（素食可選不加）</div>
           <div class="chip-row">
-            ${GARLIC_OPTIONS.map(opt => `<button class="chip ${s.garlic === opt ? 'selected' : ''}" type="button" data-action="spec" data-item="${itemKey}" data-key="garlic" data-val="${opt}">${opt}</button>`).join('')}
+            ${GARLIC_OPTIONS.map(opt => `<button class="chip ${s.garlic === opt ? 'selected' : ''}" type="button" data-action="${action}" data-item="${itemKey}" data-key="garlic" data-val="${opt}">${opt}</button>`).join('')}
           </div>
         </div>
       </div>`;
@@ -703,7 +753,7 @@
           <button class="cta-btn cta-btn-green" type="button" data-action="merch-fryer-done">✓ 起鍋完成（推播叫號）</button>
         </div>
 
-        <div class="section-label">排入佇列（1 單待炸 • 2 號槽）</div>
+        <div class="section-label">排入佇列（${1 + state.posQueue.length} 單待炸 • 2 號槽）</div>
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span style="font-size:13px;font-weight:900;">#047 • 排隊第 1 位</span>
@@ -711,6 +761,18 @@
           </div>
           <div style="font-size:12px;color:var(--text-secondary);">招牌現炸脆皮臭豆腐 × 1、泡菜豆包 × 1（酥一點 / 微辣 / 素食不加）</div>
         </div>
+        ${state.posQueue.map((order, idx) => `
+          <div class="card" style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:13px;font-weight:900;">${order.orderNo} • 排隊第 ${idx + 2} 位</span>
+                <span class="pill pill-amber">現場代點</span>
+              </div>
+              <span class="pill ${order.paymentMethod === 'LINEPay' ? 'pill-green' : 'pill-brand'}">${order.paymentMethod === 'LINEPay' ? 'LINE Pay 已付' : '現金已收'}</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);">${order.summary} • NT$ ${order.totalPrice}</div>
+          </div>
+        `).join('')}
       `;
     } else if (tab === 'Tab3PickupReady') {
       bodyHTML = `
@@ -772,47 +834,101 @@
     } else if (tab === 'Tab4FastPOS' || tab === 'Tab4SoldOut') {
       const isSoldOut = soldOutCount > 0;
       const allSoldOut = soldOutCount === MENU_ITEMS.length;
-      const activePosItem = state.posItem && !state.soldOut[state.posItem] ? state.posItem : getFirstAvailableItem();
-      const posPrice = activePosItem ? PRICES[activePosItem] : 0;
+      const posTotals = getPosTotals();
+      const posQtyMap = { tofu: posTotals.tQty, doubao: posTotals.dQty, kimchi: posTotals.kQty };
+      const orderNoStr = '#' + String(state.posOrderNumber).padStart(3, '0');
       const soldOutNames = MENU_ITEMS.filter(m => state.soldOut[m.key]).map(m => m.shortName).join('、');
+      const isLinePay = state.posPaymentMethod === 'LINEPay';
+
+      const posCardsHTML = MENU_ITEMS.map(item => {
+        const itemSoldOut = state.soldOut[item.key];
+        const isExp = item.hasCustom && state.posExpandedItem === item.key && !itemSoldOut;
+        const itemQty = posQtyMap[item.key];
+        if (itemSoldOut) {
+          return `
+            <div class="menu-card locked">
+              <div class="menu-head">
+                <div class="menu-toggle-btn" style="cursor:not-allowed;">
+                  <div class="menu-name-row">
+                    <span class="menu-name" style="color:var(--text-secondary);">${item.name}（已鎖定）</span>
+                  </div>
+                  <div class="menu-price">NT$ ${item.price} • 今日已售罄，暫停代點</div>
+                </div>
+                <span class="pill pill-red">已售罄</span>
+              </div>
+            </div>
+          `;
+        }
+        const headInfoHTML = item.hasCustom
+          ? `
+              <button class="menu-toggle-btn" type="button" data-action="pos-toggle-item" data-item="${item.key}">
+                <div class="menu-name-row">
+                  <span class="menu-name">${item.name} ${isExp ? '▾' : '▸'}</span>
+                  ${item.badge ? `<span class="pill pill-amber">${item.badge}</span>` : ''}
+                </div>
+                <div class="menu-price">NT$ ${item.price} • ${isExp ? '點擊收合' : item.sub}</div>
+              </button>`
+          : `
+              <div class="menu-toggle-btn" style="cursor:default;">
+                <div class="menu-name-row">
+                  <span class="menu-name">${item.name}</span>
+                  ${item.badge ? `<span class="pill pill-amber">${item.badge}</span>` : ''}
+                </div>
+                <div class="menu-price">NT$ ${item.price} • ${item.sub}</div>
+              </div>`;
+        return `
+          <div class="menu-card ${isExp ? 'expanded' : ''}">
+            <div class="menu-head">
+              ${headInfoHTML}
+              <div class="stepper">
+                <button class="step-btn" type="button" data-action="pos-qty" data-item="${item.key}" data-delta="-1">−</button>
+                <span class="step-qty">${itemQty}</span>
+                <button class="step-btn plus" type="button" data-action="pos-qty" data-item="${item.key}" data-delta="1">+</button>
+              </div>
+            </div>
+            ${isExp ? renderCustomOptions(item.key, item.hasFry, true) : ''}
+          </div>
+        `;
+      }).join('');
+
+      let ctaText = '';
+      if (isStoreStopped) {
+        ctaText = '已打烊・停止現場代點';
+      } else if (allSoldOut) {
+        ctaText = '目前全品項售罄';
+      } else if (posTotals.totalQty === 0) {
+        ctaText = '請先選擇至少 1 份餐點';
+      } else if (isLinePay) {
+        ctaText = `確認 LINE Pay 已付並派號 (${orderNoStr}) • NT$ ${posTotals.totalPrice}`;
+      } else {
+        ctaText = `確認收現並派號 (${orderNoStr}) • NT$ ${posTotals.totalPrice}`;
+      }
 
       bodyHTML = `
-        ${isStoreStopped ? `<div class="card" style="background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber);font-size:12px;font-weight:700;padding:10px 12px;">⛔ 目前已停止接新單（${state.storeStatus === 'closing' ? '打烊收尾中' : '已打烊'}），僅可處理場上未完成訂單</div>` : ''}
-        ${isSoldOut && !isStoreStopped ? `<div class="card" style="background:var(--red-bg);border-color:rgba(197,48,48,0.35);color:var(--red);font-size:12px;font-weight:700;padding:10px 12px;">⛔ 已標記售罄：「${soldOutNames}」已同步於顧客菜單鎖定停售</div>` : ''}
+        ${isStoreStopped ? `<div class="card" style="background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber);font-size:12px;font-weight:700;padding:8px 12px;">⛔ 目前已停止接新單（${state.storeStatus === 'closing' ? '打烊收尾中' : '已打烊'}），僅可處理場上未完成訂單</div>` : ''}
+        ${isSoldOut && !isStoreStopped ? `<div class="card" style="background:var(--red-bg);border-color:rgba(197,48,48,0.35);color:var(--red);font-size:12px;font-weight:700;padding:8px 12px;">⛔ 已標記售罄：「${soldOutNames}」已同步於顧客菜單鎖定停售</div>` : ''}
 
-        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span class="pill pill-amber">現場散客代點</span>
-              <span style="font-size:15px;font-weight:900;">#048</span>
+        <div class="card pos-header-bar">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="pill pill-amber">現場散客代點</span>
+            <span style="font-size:15px;font-weight:900;">${orderNoStr}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);">合計 ${posTotals.totalQty} 份 • <strong style="font-size:15px;color:var(--amber);">NT$ ${posTotals.totalPrice}</strong></div>
+        </div>
+
+        ${posCardsHTML}
+
+        <div class="card pos-checkout-card">
+          <div class="pos-pay-row">
+            <span style="font-size:12px;font-weight:900;color:var(--text-secondary);white-space:nowrap;">收款方式</span>
+            <div class="segmented">
+              <button class="seg-btn ${!isLinePay ? 'active' : ''}" type="button" data-action="pos-pay-method" data-val="Cash">💵 現金</button>
+              <button class="seg-btn ${isLinePay ? 'active' : ''}" type="button" data-action="pos-pay-method" data-val="LINEPay">💚 LINE Pay</button>
             </div>
-            <div style="font-size:12px;color:var(--text-secondary);">計價合計 <strong style="font-size:15px;color:var(--amber);">NT$ ${posPrice}</strong></div>
           </div>
 
-          <div class="opt-group-label" style="margin-bottom:0;">${isSoldOut ? '品項選擇（部分品項已售罄）' : '選擇品項'}</div>
-          <div class="chip-row">
-            ${MENU_ITEMS.map(item => {
-              const itemOut = state.soldOut[item.key];
-              if (itemOut) {
-                return `<button class="chip disabled" type="button" disabled>${item.shortName} (售罄)</button>`;
-              }
-              return `<button class="chip ${activePosItem === item.key ? 'selected' : ''}" type="button" data-action="pos-item" data-val="${item.key}">${item.shortName} $${item.price}</button>`;
-            }).join('')}
-          </div>
-
-          <div class="opt-group-label" style="margin-bottom:0;">客製規格（炸度 / 辣度 / 蒜泥）</div>
-          <div class="chip-row">
-            ${FRY_OPTIONS.map(opt => `<button class="chip ${state.posSpecs.fry === opt ? 'selected' : ''}" type="button" data-action="pos-spec" data-key="fry" data-val="${opt}">${opt}</button>`).join('')}
-          </div>
-          <div class="chip-row">
-            ${SPICE_OPTIONS.map(opt => `<button class="chip ${state.posSpecs.spice === opt ? 'selected' : ''}" type="button" data-action="pos-spec" data-key="spice" data-val="${opt}">${opt}</button>`).join('')}
-          </div>
-          <div class="chip-row">
-            ${GARLIC_OPTIONS.map(opt => `<button class="chip ${state.posSpecs.garlic === opt ? 'selected' : ''}" type="button" data-action="pos-spec" data-key="garlic" data-val="${opt}">${opt}</button>`).join('')}
-          </div>
-
-          <button class="cta-btn" type="button" data-action="pos-submit" ${isStoreStopped || allSoldOut ? 'disabled' : ''}>
-            ${isStoreStopped ? '已打烊・停止現場代點' : allSoldOut ? '目前全品項售罄' : '確認收現並派號 (#048)'}
+          <button class="cta-btn ${isLinePay ? 'cta-btn-green' : ''}" type="button" data-action="pos-submit" ${isStoreStopped || allSoldOut || posTotals.totalQty === 0 ? 'disabled' : ''}>
+            ${ctaText}
           </button>
         </div>
       `;
@@ -984,8 +1100,9 @@
     }
 
     const toastHTML = state.merchToast ? `<div class="phone-toast">${state.merchToast}</div>` : '';
+    const isFastPosTab = tab === 'Tab4FastPOS' || tab === 'Tab4SoldOut';
 
-    $merchPhone.innerHTML = `${statusBarHTML()}${topBarHTML}<div class="merch-body">${bodyHTML}</div>${tabBarHTML}${overlayHTML}${toastHTML}`;
+    $merchPhone.innerHTML = `${statusBarHTML()}${topBarHTML}<div class="merch-body${isFastPosTab ? ' pos-compact' : ''}">${bodyHTML}</div>${tabBarHTML}${overlayHTML}${toastHTML}`;
     $capMerch.textContent = tab;
   }
 
@@ -1086,7 +1203,10 @@
       state.custStep = getSoldOutCount() > 0 ? 'Step02SoldOut' : 'Step02';
     } else if (act === 'toggle-item') {
       const item = btn.dataset.item;
-      state.expandedItem = state.expandedItem === item ? null : item;
+      const meta = MENU_ITEMS.find(m => m.key === item);
+      if (meta && meta.hasCustom) {
+        state.expandedItem = state.expandedItem === item ? null : item;
+      }
     } else if (act === 'qty') {
       const item = btn.dataset.item;
       const delta = Number(btn.dataset.delta);
@@ -1191,9 +1311,8 @@
         if (item === 'doubao') state.qtyDoubao = 0;
         if (item === 'kimchi') state.qtyKimchi = 0;
         if (state.expandedItem === item) state.expandedItem = null;
-        if (state.posItem === item) state.posItem = getFirstAvailableItem();
-      } else if (!state.posItem) {
-        state.posItem = item;
+        state.posQty[item] = 0;
+        if (state.posExpandedItem === item) state.posExpandedItem = null;
       }
       if (state.merchTab === 'Tab4FastPOS' || state.merchTab === 'Tab4SoldOut') {
         state.merchTab = getSoldOutCount() > 0 ? 'Tab4SoldOut' : 'Tab4FastPOS';
@@ -1241,18 +1360,56 @@
         state.merchOverlay = 'settlement';
       }
       flashPhone('customer');
-    } else if (act === 'pos-item') {
-      state.posItem = btn.dataset.val;
+    } else if (act === 'pos-toggle-item') {
+      const item = btn.dataset.item;
+      const meta = MENU_ITEMS.find(m => m.key === item);
+      if (meta && meta.hasCustom && !state.soldOut[item]) {
+        state.posExpandedItem = state.posExpandedItem === item ? null : item;
+      }
+    } else if (act === 'pos-qty') {
+      const item = btn.dataset.item;
+      const delta = Number(btn.dataset.delta);
+      if (item in state.posQty && !state.soldOut[item]) {
+        state.posQty[item] = Math.max(0, state.posQty[item] + delta);
+      }
     } else if (act === 'pos-spec') {
-      state.posSpecs[btn.dataset.key] = btn.dataset.val;
+      const { item, key, val } = btn.dataset;
+      if (state.posSpecs[item]) {
+        state.posSpecs[item][key] = val;
+      }
+    } else if (act === 'pos-pay-method') {
+      const method = btn.dataset.val;
+      if (method === 'Cash' || method === 'LINEPay') {
+        state.posPaymentMethod = method;
+      }
     } else if (act === 'pos-submit') {
       if (state.storeStatus !== 'open') return;
-      const activePosItem = state.posItem && !state.soldOut[state.posItem] ? state.posItem : getFirstAvailableItem();
-      if (!activePosItem) return;
-      state.dailyLedger.extraCashAmount += PRICES[activePosItem];
-      state.dailyLedger.extraCashCount += 1;
+      const posTotals = getPosTotals();
+      if (posTotals.totalQty === 0) return;
+
+      const orderNo = '#' + String(state.posOrderNumber).padStart(3, '0');
+      const isLinePay = state.posPaymentMethod === 'LINEPay';
+      if (isLinePay) {
+        state.dailyLedger.extraLinePayAmount += posTotals.totalPrice;
+        state.dailyLedger.extraLinePayCount += 1;
+      } else {
+        state.dailyLedger.extraCashAmount += posTotals.totalPrice;
+        state.dailyLedger.extraCashCount += 1;
+      }
+
+      state.posQueue.push({
+        orderNo,
+        summary: formatPosOrderSummary(),
+        totalPrice: posTotals.totalPrice,
+        totalQty: posTotals.totalQty,
+        paymentMethod: state.posPaymentMethod
+      });
+
+      state.posOrderNumber += 1;
+      Object.assign(state, createDefaultPosDraft(state.soldOut));
       state.merchTab = 'Tab2Fryer046';
-      showToast('merchant', '✓ 現場代點 #048 已收現並排入油鍋排程');
+      const payLabel = isLinePay ? 'LINE Pay 已付' : '現金已收';
+      showToast('merchant', `✓ 現場代點 ${orderNo}（${payLabel}）已排入油鍋排程`);
       return;
     }
     render();
