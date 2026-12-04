@@ -919,46 +919,51 @@ button {
   color: var(--text-primary);
 }
 
-/* Merchant Elements */
-.load-bar-track {
-  width: 100%;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--bg-canvas);
-  overflow: hidden;
-  margin-top: 8px;
-}
-
-.load-bar-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--green);
-  transition: width 0.25s ease, background 0.25s ease;
-}
-
-.load-bar-fill.busy {
-  background: var(--amber);
-}
-
-.filter-pills {
+.summary-strip {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-warm);
+  border-radius: 14px;
+  padding: 8px 4px;
+  user-select: none;
+  cursor: default;
 }
 
-.filter-pill {
+.summary-stat {
   flex: 1;
-  text-align: center;
-  padding: 7px 6px;
-  border-radius: 10px;
-  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  position: relative;
+}
+
+.summary-stat + .summary-stat::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: var(--border-hairline);
+}
+
+.summary-stat-label {
+  font-size: 11px;
   font-weight: 700;
-  background: var(--bg-subtle);
   color: var(--text-secondary);
 }
 
-.filter-pill.active {
-  background: var(--brand);
+.summary-stat-val {
+  font-size: 16px;
+  font-weight: 900;
   color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.summary-stat-val.has-pending {
+  color: var(--amber);
 }
 
 .btn-row {
@@ -1140,13 +1145,6 @@ button {
   }
 }
 
-/* Mobile Hint Switch Button */
-.hint-switch-btn {
-  width: 100%;
-  text-align: center;
-  cursor: pointer;
-  transition: transform 0.1s ease, background 0.15s ease;
-}
 
 .hint-switch-btn:active {
   transform: scale(0.985);
