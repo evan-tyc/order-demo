@@ -1133,3 +1133,271 @@ button {
     display: none;
   }
 }
+
+/* Mobile Hint Switch Button */
+.hint-switch-btn {
+  width: 100%;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.hint-switch-btn:active {
+  transform: scale(0.985);
+  background: var(--brand-soft);
+}
+
+/* Mobile Draggable Switcher FAB & Bottom Sheet */
+@keyframes mobileDotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.22); opacity: 0.78; }
+}
+
+.mobile-fab {
+  position: fixed;
+  z-index: 80;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(85, 39, 15, 0.78);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 14px rgba(45, 20, 8, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+}
+
+.mobile-fab.hidden {
+  display: none;
+}
+
+.mobile-fab.dragging {
+  background: rgba(85, 39, 15, 0.95);
+  transform: scale(1.06);
+}
+
+.mobile-fab.snapping {
+  transition: left 0.2s cubic-bezier(0.22, 1, 0.36, 1), top 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-fab-dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 2px solid #fff;
+  animation: mobileDotPulse 1.8s infinite;
+}
+
+.mobile-fab-dot.hidden {
+  display: none;
+}
+
+.mobile-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(45, 20, 8, 0.48);
+  display: flex;
+  align-items: flex-end;
+  padding: 12px calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+}
+
+.mobile-sheet-backdrop.hidden {
+  display: none;
+}
+
+.mobile-sheet-card {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 2px solid var(--text-primary);
+  border-radius: 24px;
+  padding: 18px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.2);
+}
+
+.mobile-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mobile-sheet-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.mobile-sheet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ms-role-btn {
+  position: relative;
+  min-height: 52px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-warm);
+  background: var(--brand-soft);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ms-role-btn.active {
+  background: var(--brand);
+  border-color: var(--text-primary);
+  font-weight: 900;
+  box-shadow: 0 2px 0 var(--text-primary);
+}
+
+.ms-reset-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-warm);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Real Mobile Native Full-Screen Mode (<= 768px) */
+@media (max-width: 768px) {
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-canvas);
+  }
+
+  .pres-toolbar,
+  .show-tb-pill,
+  .phone-switcher,
+  .phone-caption {
+    display: none !important;
+  }
+
+  .stage-wrap,
+  .stage-wrap.toolbar-hidden {
+    padding: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: block;
+  }
+
+  .dual-stage {
+    width: 100%;
+    height: 100%;
+    gap: 0;
+    transform: none !important;
+    display: block;
+  }
+
+  .phone-col {
+    width: 100%;
+    height: 100%;
+    gap: 0;
+  }
+
+  .phone-shell {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  .phone-shell.sync-flash {
+    animation: none;
+  }
+
+  .ios-status-bar,
+  .home-indicator {
+    display: none !important;
+  }
+
+  .cust-header {
+    height: auto;
+    min-height: calc(50px + env(safe-area-inset-top, 0px));
+    padding: calc(8px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 8px calc(16px + env(safe-area-inset-left, 0px));
+    gap: 8px;
+  }
+
+  .merch-topbar {
+    height: auto;
+    min-height: calc(54px + env(safe-area-inset-top, 0px));
+    padding: calc(8px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 8px calc(14px + env(safe-area-inset-left, 0px));
+    gap: 8px;
+  }
+
+  .phone-body,
+  .merch-body {
+    padding: 14px calc(16px + env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .bottom-bar {
+    padding: 12px calc(16px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  }
+
+  .bottom-bar.bottom-bar-empty {
+    display: none;
+  }
+
+  .merch-tabbar {
+    height: auto;
+    padding: 8px calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+  }
+
+  .phone-toast {
+    top: calc(60px + env(safe-area-inset-top, 0px));
+    left: calc(16px + env(safe-area-inset-left, 0px));
+    right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+
+  .sheet-backdrop {
+    padding: 12px calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+  }
+}
+
+@media (max-width: 390px) {
+  .cust-header-title {
+    font-size: 14px;
+  }
+  .merch-title {
+    font-size: 13px;
+  }
+  .printer-pill {
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+  .menu-name {
+    font-size: 14px;
+  }
+}

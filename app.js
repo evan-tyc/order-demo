@@ -31,8 +31,14 @@
       merchToast: null,
       viewMode: window.innerWidth <= 900 ? 'single' : 'dual',
       activePhone: 'customer',
-      toolbarHidden: false
+      toolbarHidden: false,
+      unreadCust: false,
+      unreadMerch: false
     };
+  }
+
+  function isMobileNative() {
+    return window.innerWidth <= 768;
   }
 
   let state = createInitialState();
@@ -53,6 +59,17 @@
   const $badgeMerch = document.getElementById('badge-merch');
   const $btnModeDual = document.getElementById('btn-mode-dual');
   const $btnModeSingle = document.getElementById('btn-mode-single');
+  const $mobileFab = document.getElementById('mobile-fab');
+  const $mobileFabDot = document.getElementById('mobile-fab-dot');
+  const $mobileSheet = document.getElementById('mobile-switch-sheet');
+  const $mobileSheetStatus = document.getElementById('mobile-sheet-status');
+  const $msCust = document.getElementById('ms-cust');
+  const $msMerch = document.getElementById('ms-merch');
+  const $msBadgeCust = document.getElementById('ms-badge-cust');
+  const $msBadgeMerch = document.getElementById('ms-badge-merch');
+  const $msReset = document.getElementById('ms-reset');
+  let lastMobileNative = isMobileNative();
+  let fabPos = { customized: false, side: 'right', topRatio: 0.72 };
 
   function getTotals() {
     const kQty = state.kimchiSoldOut ? 0 : state.qtyKimchi;
@@ -97,13 +114,27 @@
     return [fryShort, s.spice, s.garlic];
   }
 
+  function updateUnreadUI() {
+    $badgeCust.classList.toggle('hidden', !state.unreadCust);
+    $badgeMerch.classList.toggle('hidden', !state.unreadMerch);
+    $msBadgeCust.classList.toggle('hidden', !state.unreadCust);
+    $msBadgeMerch.classList.toggle('hidden', !state.unreadMerch);
+    const hasUnreadForOther =
+      (state.activePhone === 'customer' && state.unreadMerch) ||
+      (state.activePhone === 'merchant' && state.unreadCust);
+    $mobileFabDot.classList.toggle('hidden', !hasUnreadForOther);
+  }
+
   function flashPhone(target) {
     const el = target === 'customer' ? $custPhone : $merchPhone;
     el.classList.remove('sync-flash');
     void el.offsetWidth;
     el.classList.add('sync-flash');
-    if (state.viewMode === 'single' && state.activePhone !== target) {
-      (target === 'customer' ? $badgeCust : $badgeMerch).classList.remove('hidden');
+    const isSingle = state.viewMode === 'single' || window.innerWidth <= 900;
+    if (isSingle && state.activePhone !== target) {
+      if (target === 'customer') state.unreadCust = true;
+      if (target === 'merchant') state.unreadMerch = true;
+      updateUnreadUI();
     }
   }
 
@@ -357,11 +388,17 @@
           <span style="font-size:12px;font-weight:700;">現場付現憑證 • #046</span>
         </div>
 
-        <div class="card" style="font-size:12px;color:var(--text-secondary);text-align:center;">
-          💡 提示：請在右側<strong>「商家後台」</strong>點擊 <strong>「確認收現（印單）」</strong>，觀察同步跳轉！
-        </div>
+        ${isMobileNative() ? `
+          <button class="card hint-switch-btn" style="font-size:12px;color:var(--text-secondary);" type="button" data-action="switch-to-merchant">
+            💡 提示：點擊此處或浮動 <strong>「⇄」</strong> 按鈕切換至 <strong>「商家後台」</strong> 確認收現，即可觀察同步跳轉！
+          </button>
+        ` : `
+          <div class="card" style="font-size:12px;color:var(--text-secondary);text-align:center;">
+            💡 提示：請在右側<strong>「商家後台」</strong>點擊 <strong>「確認收現（印單）」</strong>，觀察同步跳轉！
+          </div>
+        `}
       `;
-      bottomHTML = `<div class="bottom-bar" style="padding-top:8px;"><div class="home-indicator"></div></div>`;
+      bottomHTML = `<div class="bottom-bar bottom-bar-empty" style="padding-top:8px;"><div class="home-indicator"></div></div>`;
     } else if (step === 'Step04Frying') {
       headerHTML = `
         <div class="cust-header">
@@ -395,7 +432,7 @@
           <span style="font-size:12px;font-weight:700;">取餐掃描條碼 • #046</span>
         </div>
       `;
-      bottomHTML = `<div class="bottom-bar" style="padding-top:8px;"><div class="home-indicator"></div></div>`;
+      bottomHTML = `<div class="bottom-bar bottom-bar-empty" style="padding-top:8px;"><div class="home-indicator"></div></div>`;
     } else if (step === 'Step05Ready') {
       headerHTML = `
         <div class="cust-header">
@@ -421,7 +458,7 @@
 
         <div style="font-size:11px;color:var(--text-secondary);text-align:center;">請向攤位櫃檯出示此條碼，核銷後即可領餐</div>
       `;
-      bottomHTML = `<div class="bottom-bar" style="padding-top:8px;"><div class="home-indicator"></div></div>`;
+      bottomHTML = `<div class="bottom-bar bottom-bar-empty" style="padding-top:8px;"><div class="home-indicator"></div></div>`;
     } else if (step === 'Step05Done') {
       headerHTML = `
         <div class="cust-header">
@@ -769,10 +806,26 @@
     $capMerch.textContent = tab;
   }
 
+  function clampFabPosition() {
+    if (!fabPos.customized) return;
+    const fabW = $mobileFab.offsetWidth || 44;
+    const fabH = $mobileFab.offsetHeight || 44;
+    const margin = 14;
+    const minTop = 64;
+    const maxTop = Math.max(minTop, window.innerHeight - fabH - 24);
+    const left = fabPos.side === 'left' ? margin : Math.max(margin, window.innerWidth - fabW - margin);
+    const top = Math.max(minTop, Math.min(maxTop, fabPos.topRatio * window.innerHeight));
+    $mobileFab.style.right = 'auto';
+    $mobileFab.style.bottom = 'auto';
+    $mobileFab.style.left = `${left}px`;
+    $mobileFab.style.top = `${top}px`;
+  }
+
   function applyLayout() {
+    const mobileNative = isMobileNative();
     const isSingle = state.viewMode === 'single' || window.innerWidth <= 900;
     const cols = $dualStage.querySelectorAll('.phone-col');
-    $switcher.classList.toggle('hidden', !isSingle);
+    $switcher.classList.toggle('hidden', !isSingle || mobileNative);
 
     cols.forEach(col => {
       const who = col.dataset.phone;
@@ -781,8 +834,13 @@
 
     $switchCust.classList.toggle('active', state.activePhone === 'customer');
     $switchMerch.classList.toggle('active', state.activePhone === 'merchant');
-    if (state.activePhone === 'customer') $badgeCust.classList.add('hidden');
-    if (state.activePhone === 'merchant') $badgeMerch.classList.add('hidden');
+    $msCust.classList.toggle('active', state.activePhone === 'customer');
+    $msMerch.classList.toggle('active', state.activePhone === 'merchant');
+    $mobileSheetStatus.textContent = state.activePhone === 'customer' ? '目前：顧客手機' : '目前：店家後台';
+
+    if (state.activePhone === 'customer') state.unreadCust = false;
+    if (state.activePhone === 'merchant') state.unreadMerch = false;
+    updateUnreadUI();
 
     $btnModeDual.classList.toggle('active', state.viewMode === 'dual');
     $btnModeSingle.classList.toggle('active', state.viewMode === 'single');
@@ -791,13 +849,23 @@
     $btnShowTb.classList.toggle('hidden', !state.toolbarHidden);
     $stageWrap.classList.toggle('toolbar-hidden', state.toolbarHidden);
 
-    // Responsive scale so both phones fit comfortably in the viewport
-    const availW = window.innerWidth - 40;
-    const availH = window.innerHeight - (state.toolbarHidden ? 36 : 96) - (isSingle ? 52 : 0);
-    const targetW = isSingle ? 402 : 860;
-    const targetH = 910;
-    const scale = Math.min(1, availW / targetW, availH / targetH);
-    document.documentElement.style.setProperty('--phone-scale', Math.max(0.45, scale).toFixed(3));
+    $mobileFab.classList.toggle('hidden', !mobileNative);
+    if (!mobileNative) {
+      $mobileSheet.classList.add('hidden');
+    }
+
+    if (mobileNative) {
+      document.documentElement.style.setProperty('--phone-scale', '1');
+      clampFabPosition();
+    } else {
+      // Responsive scale so both phones fit comfortably in the viewport
+      const availW = window.innerWidth - 40;
+      const availH = window.innerHeight - (state.toolbarHidden ? 36 : 96) - (isSingle ? 52 : 0);
+      const targetW = isSingle ? 402 : 860;
+      const targetH = 910;
+      const scale = Math.min(1, availW / targetW, availH / targetH);
+      document.documentElement.style.setProperty('--phone-scale', Math.max(0.45, scale).toFixed(3));
+    }
   }
 
   function render() {
@@ -861,6 +929,9 @@
       state.custStep = 'Step04Cash';
       state.merchTab = 'Tab1Cash046';
       flashPhone('merchant');
+    } else if (act === 'switch-to-merchant') {
+      state.activePhone = 'merchant';
+      state.unreadMerch = false;
     } else if (act === 'restart-flow') {
       const keepView = { viewMode: state.viewMode, activePhone: state.activePhone, toolbarHidden: state.toolbarHidden };
       state = Object.assign(createInitialState(), keepView);
@@ -941,8 +1012,8 @@
   // Toolbar & Switcher Events
   $btnModeDual.addEventListener('click', () => { state.viewMode = 'dual'; render(); });
   $btnModeSingle.addEventListener('click', () => { state.viewMode = 'single'; render(); });
-  $switchCust.addEventListener('click', () => { state.activePhone = 'customer'; render(); });
-  $switchMerch.addEventListener('click', () => { state.activePhone = 'merchant'; render(); });
+  $switchCust.addEventListener('click', () => { state.activePhone = 'customer'; state.unreadCust = false; render(); });
+  $switchMerch.addEventListener('click', () => { state.activePhone = 'merchant'; state.unreadMerch = false; render(); });
   document.getElementById('btn-reset').addEventListener('click', () => {
     const keepView = { viewMode: state.viewMode, activePhone: state.activePhone, toolbarHidden: state.toolbarHidden };
     state = Object.assign(createInitialState(), keepView);
@@ -951,6 +1022,105 @@
   document.getElementById('btn-hide-tb').addEventListener('click', () => { state.toolbarHidden = true; render(); });
   $btnShowTb.addEventListener('click', () => { state.toolbarHidden = false; render(); });
 
+  // Mobile Switch Sheet Events
+  $mobileSheet.addEventListener('click', (e) => {
+    if (e.target === $mobileSheet) {
+      $mobileSheet.classList.add('hidden');
+    }
+  });
+  $msCust.addEventListener('click', () => {
+    state.activePhone = 'customer';
+    state.unreadCust = false;
+    $mobileSheet.classList.add('hidden');
+    render();
+  });
+  $msMerch.addEventListener('click', () => {
+    state.activePhone = 'merchant';
+    state.unreadMerch = false;
+    $mobileSheet.classList.add('hidden');
+    render();
+  });
+  $msReset.addEventListener('click', () => {
+    const keepView = { viewMode: state.viewMode, activePhone: state.activePhone, toolbarHidden: state.toolbarHidden };
+    state = Object.assign(createInitialState(), keepView);
+    $mobileSheet.classList.add('hidden');
+    render();
+  });
+
+  // Draggable & Edge-Snapping Mobile FAB
+  (function initMobileFab() {
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 0;
+    let origTop = 0;
+
+    $mobileFab.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      dragging = true;
+      moved = false;
+      $mobileFab.setPointerCapture(e.pointerId);
+      const rect = $mobileFab.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      $mobileFab.classList.remove('snapping');
+      $mobileFab.classList.add('dragging');
+      $mobileFab.style.right = 'auto';
+      $mobileFab.style.bottom = 'auto';
+      $mobileFab.style.left = `${origLeft}px`;
+      $mobileFab.style.top = `${origTop}px`;
+    });
+
+    $mobileFab.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.hypot(dx, dy) > 6) moved = true;
+      if (!moved) return;
+      const fabW = $mobileFab.offsetWidth || 44;
+      const fabH = $mobileFab.offsetHeight || 44;
+      const maxX = Math.max(14, window.innerWidth - fabW - 14);
+      const maxY = Math.max(64, window.innerHeight - fabH - 24);
+      const nx = Math.max(14, Math.min(maxX, origLeft + dx));
+      const ny = Math.max(64, Math.min(maxY, origTop + dy));
+      $mobileFab.style.left = `${nx}px`;
+      $mobileFab.style.top = `${ny}px`;
+    });
+
+    function finishDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      $mobileFab.classList.remove('dragging');
+      if (e && $mobileFab.hasPointerCapture && $mobileFab.hasPointerCapture(e.pointerId)) {
+        $mobileFab.releasePointerCapture(e.pointerId);
+      }
+
+      if (moved) {
+        const fabW = $mobileFab.offsetWidth || 44;
+        const curLeft = parseFloat($mobileFab.style.left) || 0;
+        const curTop = parseFloat($mobileFab.style.top) || 0;
+        const side = (curLeft + fabW / 2 < window.innerWidth / 2) ? 'left' : 'right';
+        const snapLeft = side === 'left' ? 14 : Math.max(14, window.innerWidth - fabW - 14);
+        fabPos = {
+          customized: true,
+          side,
+          topRatio: curTop / Math.max(1, window.innerHeight)
+        };
+        $mobileFab.classList.add('snapping');
+        $mobileFab.style.left = `${snapLeft}px`;
+        setTimeout(() => $mobileFab.classList.remove('snapping'), 220);
+      } else {
+        $mobileSheet.classList.toggle('hidden');
+      }
+    }
+
+    $mobileFab.addEventListener('pointerup', finishDrag);
+    $mobileFab.addEventListener('pointercancel', finishDrag);
+  })();
+
   window.addEventListener('keydown', (e) => {
     if (e.key === 'h' || e.key === 'H') {
       state.toolbarHidden = !state.toolbarHidden;
@@ -958,7 +1128,15 @@
     }
   });
 
-  window.addEventListener('resize', applyLayout);
+  window.addEventListener('resize', () => {
+    const nowMobile = isMobileNative();
+    if (nowMobile !== lastMobileNative) {
+      lastMobileNative = nowMobile;
+      render();
+    } else {
+      applyLayout();
+    }
+  });
 
   render();
 })();

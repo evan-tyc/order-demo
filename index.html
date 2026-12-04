@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>夜市脆皮臭豆腐 — Dual-Phone Live Sync Prototype</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -51,6 +51,34 @@
       </section>
     </div>
   </main>
+
+  <button id="mobile-fab" class="mobile-fab hidden" type="button" aria-label="切換顧客端或店家後台">
+    <span class="mobile-fab-icon" aria-hidden="true">⇄</span>
+    <span id="mobile-fab-dot" class="mobile-fab-dot hidden" aria-hidden="true"></span>
+  </button>
+
+  <div id="mobile-switch-sheet" class="mobile-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="切換展示畫面">
+    <div class="mobile-sheet-card">
+      <div class="sheet-handle"></div>
+      <div class="mobile-sheet-header">
+        <span class="mobile-sheet-title">切換操作端點</span>
+        <span id="mobile-sheet-status" class="pill pill-brand">顧客手機</span>
+      </div>
+      <div class="mobile-sheet-grid">
+        <button id="ms-cust" class="ms-role-btn active" type="button">
+          <span class="ms-role-emoji">📱</span>
+          <span>顧客手機</span>
+          <span id="ms-badge-cust" class="unread-dot hidden" aria-hidden="true"></span>
+        </button>
+        <button id="ms-merch" class="ms-role-btn" type="button">
+          <span class="ms-role-emoji">🏪</span>
+          <span>店家後台</span>
+          <span id="ms-badge-merch" class="unread-dot hidden" aria-hidden="true"></span>
+        </button>
+      </div>
+      <button id="ms-reset" class="ms-reset-btn" type="button">↺ 重置展示流程</button>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
