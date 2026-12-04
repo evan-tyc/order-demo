@@ -266,7 +266,6 @@
         </div>`;
       bodyHTML = `
         <div class="closed-hero-card">
-          <div style="font-size:44px;line-height:1;">🌙</div>
           <div style="font-size:20px;font-weight:900;color:var(--text-primary);">今日已打烊</div>
           <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
             感謝今日光臨！目前已停止線上接單與現場代點，明日 17:00 準時開鍋。
@@ -321,7 +320,7 @@
         </button>
 
         <button class="auth-card guest" type="button" data-action="auth-guest">
-          <div class="guest-badge">👤</div>
+          <div class="guest-badge">訪客</div>
           <div class="auth-info">
             <div class="auth-title-row">
               <span class="auth-title">免登入快速訪客點餐</span>
@@ -402,7 +401,7 @@
       }).join('');
 
       bodyHTML = `
-        ${isSoldOut ? `<div class="card" style="background:var(--red-bg);border-color:rgba(197,48,48,0.3);color:var(--red);font-size:12px;font-weight:700;padding:10px 12px;">⛔ ${soldOutNames}已售罄${soldOutCount < 3 ? '，其餘品項仍可正常點餐' : ''}</div>` : ''}
+        ${isSoldOut ? `<div class="card" style="background:var(--red-bg);border-color:rgba(197,48,48,0.3);color:var(--red);font-size:12px;font-weight:700;padding:10px 12px;">${soldOutNames}已售罄${soldOutCount < 3 ? '，其餘品項仍可正常點餐' : ''}</div>` : ''}
         ${menuCardsHTML}
       `;
 
@@ -440,7 +439,7 @@
             <span class="pill pill-green">優先起鍋</span>
           </div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.45;">線上立即付款，優先排單現炸，免去現場排隊付現！</div>
-          ${isLine ? `<div style="background:var(--green-bg);color:var(--green);border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700;">⚡ 優勢：付款後立即排入油鍋佇列，系統自動震動推播叫號</div>` : ''}
+          ${isLine ? `<div style="background:var(--green-bg);color:var(--green);border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700;">優勢：付款後立即排入油鍋佇列，系統自動震動推播叫號</div>` : ''}
         </button>
 
         <button class="${!isLine ? 'card-brand-border' : 'card'}" style="text-align:left;display:flex;flex-direction:column;gap:6px;" type="button" data-action="pick-cash">
@@ -449,7 +448,7 @@
             <span class="pill pill-amber">櫃檯審核</span>
           </div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.45;">先行取得預選單號，至櫃檯收現確認後才會排入油鍋炸製。</div>
-          ${!isLine ? `<div style="background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700;">⚠️ 注意：未於 10 分鐘內臨櫃付款，系統將自動取消保留號</div>` : ''}
+          ${!isLine ? `<div style="background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700;">注意：未於 10 分鐘內臨櫃付款，系統將自動取消保留號</div>` : ''}
         </button>
       `;
       bottomHTML = isLine
@@ -475,7 +474,7 @@
         <div class="ticket-card">
           <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">您的取餐號碼</span>
           <div class="ticket-num">#046</div>
-          <span class="pill pill-amber">⏳ 等待臨櫃付現確認（尚未下鍋）</span>
+          <span class="pill pill-amber">等待臨櫃付現確認（尚未下鍋）</span>
         </div>
 
         <div class="card-amber" style="display:flex;flex-direction:column;gap:6px;">
@@ -491,11 +490,11 @@
 
         ${isMobileNative() ? `
           <button class="card hint-switch-btn" style="font-size:12px;color:var(--text-secondary);" type="button" data-action="switch-to-merchant">
-            💡 提示：點擊此處或浮動 <strong>「⇄」</strong> 按鈕切換至 <strong>「商家後台」</strong> 確認收現，即可觀察同步跳轉！
+            提示：點擊此處或浮動 <strong>「⇄」</strong> 按鈕切換至 <strong>「商家後台」</strong> 確認收現，即可觀察同步跳轉！
           </button>
         ` : `
           <div class="card" style="font-size:12px;color:var(--text-secondary);text-align:center;">
-            💡 提示：請在右側<strong>「商家後台」</strong>點擊 <strong>「確認收現（印單）」</strong>，觀察同步跳轉！
+            提示：請在右側<strong>「商家後台」</strong>點擊 <strong>「確認收現（印單）」</strong>，觀察同步跳轉！
           </div>
         `}
       `;
@@ -542,7 +541,7 @@
         </div>`;
       bodyHTML = `
         <div class="card" style="background:var(--green-bg);border-color:var(--green);text-align:center;display:flex;flex-direction:column;gap:4px;">
-          <div style="font-size:18px;font-weight:900;color:var(--green);">🎉 餐點已製作完成！</div>
+          <div style="font-size:18px;font-weight:900;color:var(--green);">餐點已製作完成！</div>
           <div style="font-size:12px;font-weight:700;color:var(--text-primary);">請至【攤位櫃檯】出示此畫面領餐</div>
         </div>
 
@@ -554,7 +553,7 @@
         </div>
 
         <div class="card-amber" style="font-size:12px;font-weight:700;color:var(--amber);text-align:center;">
-          🔥 黃金賞味期：起鍋 10 分鐘內酥脆度最高，請趁熱享用！
+          黃金賞味期：起鍋 10 分鐘內酥脆度最高，請趁熱享用！
         </div>
 
         <div style="font-size:11px;color:var(--text-secondary);text-align:center;">請向攤位櫃檯出示此條碼，核銷後即可領餐</div>
@@ -687,7 +686,7 @@
                 <span style="font-size:18px;font-weight:900;">#046</span>
                 <span class="pill pill-amber-solid">新單・待付現</span>
               </div>
-              <span style="font-size:12px;font-weight:700;color:var(--amber);">⏱ 09:58</span>
+              <span style="font-size:12px;font-weight:700;color:var(--amber);">剩餘 09:58</span>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span style="font-size:13px;font-weight:700;">${compactItems}</span>
@@ -724,7 +723,7 @@
               <div style="font-size:11px;color:var(--text-secondary);">酥一點 • 微辣 • 素食不加蒜</div>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:11px;font-weight:700;color:var(--green);">⏩ 免審核・已自動下沉至油鍋排程</span>
+              <span style="font-size:11px;font-weight:700;color:var(--green);">免審核・已自動下沉至油鍋排程</span>
               <span class="pill pill-brand">已進 1 號鍋</span>
             </div>
           `}
@@ -905,8 +904,8 @@
       }
 
       bodyHTML = `
-        ${isStoreStopped ? `<div class="card" style="background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber);font-size:12px;font-weight:700;padding:8px 12px;">⛔ 目前已停止接新單（${state.storeStatus === 'closing' ? '打烊收尾中' : '已打烊'}），僅可處理場上未完成訂單</div>` : ''}
-        ${isSoldOut && !isStoreStopped ? `<div class="card" style="background:var(--red-bg);border-color:rgba(197,48,48,0.35);color:var(--red);font-size:12px;font-weight:700;padding:8px 12px;">⛔ 已標記售罄：「${soldOutNames}」已同步於顧客菜單鎖定停售</div>` : ''}
+        ${isStoreStopped ? `<div class="card" style="background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber);font-size:12px;font-weight:700;padding:8px 12px;">目前已停止接新單（${state.storeStatus === 'closing' ? '打烊收尾中' : '已打烊'}），僅可處理場上未完成訂單</div>` : ''}
+        ${isSoldOut && !isStoreStopped ? `<div class="card" style="background:var(--red-bg);border-color:rgba(197,48,48,0.35);color:var(--red);font-size:12px;font-weight:700;padding:8px 12px;">已標記售罄：「${soldOutNames}」已同步於顧客菜單鎖定停售</div>` : ''}
 
         <div class="card pos-header-bar">
           <div style="display:flex;align-items:center;gap:6px;">
@@ -922,8 +921,8 @@
           <div class="pos-pay-row">
             <span style="font-size:12px;font-weight:900;color:var(--text-secondary);white-space:nowrap;">收款方式</span>
             <div class="segmented">
-              <button class="seg-btn ${!isLinePay ? 'active' : ''}" type="button" data-action="pos-pay-method" data-val="Cash">💵 現金</button>
-              <button class="seg-btn ${isLinePay ? 'active' : ''}" type="button" data-action="pos-pay-method" data-val="LINEPay">💚 LINE Pay</button>
+              <button class="seg-btn ${!isLinePay ? 'active' : ''}" type="button" data-action="pos-pay-method" data-val="Cash">現金</button>
+              <button class="seg-btn ${isLinePay ? 'active' : ''}" type="button" data-action="pos-pay-method" data-val="LINEPay">LINE Pay</button>
             </div>
           </div>
 
@@ -943,20 +942,16 @@
       <div class="merch-tabbar">
         <div class="tab-items">
           <button class="tab-btn ${activeGroup === 'audit' ? 'active' : ''}" type="button" data-action="tab-audit">
-            <span class="tab-icon">🧾</span>
             <span class="tab-label">待收審核</span>
             ${state.custStep === 'Step04Cash' ? '<span class="tab-badge"></span>' : ''}
           </button>
           <button class="tab-btn ${activeGroup === 'fryer' ? 'active' : ''}" type="button" data-action="tab-fryer">
-            <span class="tab-icon">🍳</span>
             <span class="tab-label">油鍋排程</span>
           </button>
           <button class="tab-btn ${activeGroup === 'pickup' ? 'active' : ''}" type="button" data-action="tab-pickup">
-            <span class="tab-icon">📢</span>
             <span class="tab-label">叫號交餐</span>
           </button>
           <button class="tab-btn ${activeGroup === 'fastpos' ? 'active' : ''}" type="button" data-action="tab-fastpos">
-            <span class="tab-icon">⚡</span>
             <span class="tab-label">現場代點</span>
           </button>
         </div>
@@ -985,23 +980,23 @@
       let closeSectionHTML = '';
       if (state.storeStatus === 'open') {
         closeSectionHTML = `
-          <button class="cta-btn cta-btn-red" type="button" data-action="request-close-store">🌙 一鍵打烊（停止接新單）</button>
+          <button class="cta-btn cta-btn-red" type="button" data-action="request-close-store">一鍵打烊（停止接新單）</button>
         `;
       } else if (state.storeStatus === 'closing') {
         closeSectionHTML = `
           <div class="card-amber" style="font-size:12px;font-weight:700;color:var(--amber);line-height:1.45;">
-            ⏳ 打烊收尾中：尚有 #046 進行中，完成交餐後將自動彈出「今日打烊結算」。
+            打烊收尾中：尚有 #046 進行中，完成交餐後將自動彈出「今日打烊結算」。
           </div>
           <div class="btn-row">
-            <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="reopen-store">🔄 恢復營業</button>
-            <button class="btn-sm btn-sm-primary" style="flex:1;" type="button" data-action="open-settlement">📊 提前查看結算</button>
+            <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="reopen-store">恢復營業</button>
+            <button class="btn-sm btn-sm-primary" style="flex:1;" type="button" data-action="open-settlement">提前查看結算</button>
           </div>
         `;
       } else {
         closeSectionHTML = `
           <div class="btn-row">
-            <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="reopen-store">☀️ 恢復營業</button>
-            <button class="btn-sm btn-sm-primary" style="flex:1;" type="button" data-action="open-settlement">📊 查看今日結算</button>
+            <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="reopen-store">恢復營業</button>
+            <button class="btn-sm btn-sm-primary" style="flex:1;" type="button" data-action="open-settlement">查看今日結算</button>
           </div>
         `;
       }
@@ -1028,13 +1023,13 @@
                     </div>
                   </div>
                   <button class="btn-sm ${out ? 'btn-sm-green' : 'btn-sm-red'}" style="flex:0 0 auto;min-width:86px;" type="button" data-action="toggle-stock" data-item="${item.key}">
-                    ${out ? '✓ 恢復' : '⛔ 停售'}
+                    ${out ? '✓ 恢復' : '停售'}
                   </button>
                 </div>
               `;
             }).join('')}
           </div>
-          ${allOut && state.storeStatus === 'open' ? `<div style="font-size:11px;font-weight:700;color:var(--amber);">💡 全品項已售罄，建議直接點下方一鍵打烊</div>` : ''}
+          ${allOut && state.storeStatus === 'open' ? `<div style="font-size:11px;font-weight:700;color:var(--amber);">全品項已售罄，建議直接點下方一鍵打烊</div>` : ''}
 
           <div class="section-label" style="margin-top:2px;margin-bottom:-4px;">營業與打烊控管</div>
           ${closeSectionHTML}
@@ -1049,7 +1044,7 @@
           <div class="sheet-title">確認要立即打烊嗎？</div>
           <div class="sheet-desc">打烊後將立即停止顧客線上點餐與現場代點，不再接受新單。</div>
           ${hasActive
-            ? `<div class="card-amber" style="font-size:12px;font-weight:700;color:var(--amber);line-height:1.5;">⚠️ 場上尚有 1 筆進行中訂單 (#046)，打烊後仍可正常出餐核銷；完成後將自動彈出「今日打烊結算」。</div>`
+            ? `<div class="card-amber" style="font-size:12px;font-weight:700;color:var(--amber);line-height:1.5;">場上尚有 1 筆進行中訂單 (#046)，打烊後仍可正常出餐核銷；完成後將自動彈出「今日打烊結算」。</div>`
             : `<div class="card" style="background:var(--green-bg);border-color:var(--green);font-size:12px;font-weight:700;color:var(--green);line-height:1.5;">✓ 目前無進行中訂單，確認打烊後將立即顯示「今日打烊結算」。</div>`
           }
           <div class="btn-row">
@@ -1066,7 +1061,7 @@
         <div class="sheet-card">
           <div class="sheet-handle"></div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span class="sheet-title">🌙 今日打烊結算</span>
+            <span class="sheet-title">今日打烊結算</span>
             <span class="pill ${isClosingPreview ? 'pill-amber' : 'pill-red'}">${isClosingPreview ? '收尾預覽' : '已打烊'}</span>
           </div>
 
@@ -1078,12 +1073,12 @@
 
           <div class="settlement-grid">
             <div class="settlement-stat-card">
-              <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">💵 現金實收</div>
+              <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">現金實收</div>
               <div class="settlement-stat-val">NT$ ${stats.cashAmount.toLocaleString()}</div>
               <div style="font-size:11px;font-weight:700;color:var(--text-secondary);">${stats.cashCount} 筆</div>
             </div>
             <div class="settlement-stat-card">
-              <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">💚 LINE Pay</div>
+              <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">LINE Pay</div>
               <div class="settlement-stat-val" style="color:var(--green);">NT$ ${stats.linePayAmount.toLocaleString()}</div>
               <div style="font-size:11px;font-weight:700;color:var(--text-secondary);">${stats.linePayCount} 筆</div>
             </div>
@@ -1288,7 +1283,7 @@
         state.storeStatus = 'closing';
         state.merchOverlay = null;
         flashPhone('customer');
-        showToast('merchant', '🌙 已停止接新單，完成 #046 後將自動結算');
+        showToast('merchant', '已停止接新單，完成 #046 後將自動結算');
         return;
       }
       state.storeStatus = 'closed';
@@ -1300,7 +1295,7 @@
       state.storeStatus = 'open';
       state.merchOverlay = null;
       flashPhone('customer');
-      showToast('merchant', '☀️ 已恢復營業，顧客端重新開放點餐');
+      showToast('merchant', '已恢復營業，顧客端重新開放點餐');
       return;
     } else if (act === 'toggle-stock') {
       const item = btn.dataset.item;
@@ -1346,11 +1341,11 @@
       state.custStep = 'Step05Ready';
       flashPhone('customer');
     } else if (act === 'merch-recall') {
-      showToast('merchant', '📢 已透過現場喇叭廣播呼叫 #046 取餐');
+      showToast('merchant', '已透過現場喇叭廣播呼叫 #046 取餐');
       return;
     } else if (act === 'merch-push') {
-      showToast('merchant', state.isGuest ? '訪客訂單未綁定 LINE，已改為現場叫號' : '💬 已發送 LINE 起鍋震動通知給 #046');
-      if (!state.isGuest) showToast('customer', '🔔 LINE 通知：您的 #046 脆皮臭豆腐已起鍋，請至櫃檯取餐！');
+      showToast('merchant', state.isGuest ? '訪客訂單未綁定 LINE，已改為現場叫號' : '已發送 LINE 起鍋震動通知給 #046');
+      if (!state.isGuest) showToast('customer', 'LINE 通知：您的 #046 脆皮臭豆腐已起鍋，請至櫃檯取餐！');
       return;
     } else if (act === 'merch-verify-pickup') {
       state.merchTab = 'Tab3PickupDone';

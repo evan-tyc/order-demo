@@ -586,7 +586,9 @@ button {
   height: 44px;
   border-radius: 12px;
   background: var(--bg-subtle);
-  font-size: 20px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1006,8 +1008,8 @@ button {
 
 /* Merchant Tab Bar */
 .merch-tabbar {
-  height: 82px;
-  padding: 6px 8px 4px;
+  height: 68px;
+  padding: 8px 10px 4px;
   background: rgba(255, 255, 255, 0.96);
   border-top: 1px solid var(--border-warm);
   display: flex;
@@ -1020,42 +1022,46 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-around;
+  gap: 4px;
 }
 
 .tab-btn {
   flex: 1;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 2px;
-  padding: 4px 2px;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 6px 4px;
   border-radius: 10px;
   color: var(--text-secondary);
   position: relative;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .tab-btn.active {
-  color: var(--amber);
+  background: var(--brand);
+  color: var(--text-primary);
+  box-shadow: 0 2px 6px rgba(85, 39, 15, 0.12);
 }
 
-.tab-icon {
-  font-size: 18px;
-  line-height: 1.2;
+.tab-btn.active .tab-label {
+  font-weight: 900;
 }
 
 .tab-label {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .tab-badge {
-  position: absolute;
-  top: 2px;
-  right: 16px;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--red);
+  flex-shrink: 0;
 }
 
 /* iOS Sheet Overlay inside Phone */
@@ -1399,6 +1405,9 @@ button {
   }
   .menu-name {
     font-size: 14px;
+  }
+  .tab-label {
+    font-size: 12px;
   }
 }
 
