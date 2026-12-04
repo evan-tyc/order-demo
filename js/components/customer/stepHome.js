@@ -1,4 +1,4 @@
-import { custTypeToggleHTML } from '../shared/phoneChrome.js';
+import { custTypeToggleHTML } from "../shared/phoneChrome.js";
 
 export function renderClosedView(state) {
   const headerHTML = `
@@ -59,7 +59,7 @@ export function renderStep01(state) {
               <span class="auth-title">LINE 帳號一鍵授權</span>
               <span class="pill pill-green">推薦</span>
             </div>
-            <div class="auth-sub">起鍋震動通知・支援 LINE Pay</div>
+            <div class="auth-sub">起鍋震動通知</div>
           </div>
           <span class="chevron">›</span>
         </button>
