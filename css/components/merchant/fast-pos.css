@@ -1,0 +1,70 @@
+/* ==========================================================================
+   Merchant Component — Fast POS (Scrollable, Token-Aligned)
+   Scope: .merch-body.pos-compact, .pos-compact .pos-*
+   ========================================================================== */
+
+/* Fast POS (Scrollable, Token-Aligned) */
+.merch-body.pos-compact {
+  padding: 12px 14px;
+  gap: 10px;
+}
+
+.pos-compact .pos-header-bar {
+  padding: 2px 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+
+.pos-compact .pos-order-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.pos-compact .pos-clear-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-warm);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.2;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pos-compact .pos-clear-btn:hover {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.pos-compact .pos-checkout-card {
+  margin-top: auto;
+  padding: 12px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pos-compact .pos-pay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pos-compact .pos-pay-row .segmented {
+  flex: 1;
+  padding: 3px;
+  border-radius: 10px;
+}
+
+@media (max-width: 768px) {
+  .merch-body.pos-compact {
+    padding: 12px calc(14px + env(safe-area-inset-right, 0px)) calc(76px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+  }
+}

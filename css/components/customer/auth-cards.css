@@ -1,0 +1,85 @@
+/* ==========================================================================
+   Customer Component — Auth Cards (LINE & Guest Entry)
+   Scope: .auth-card*, .line-badge, .guest-badge, .auth-info, .auth-title*,
+          .auth-sub, .chevron
+   ========================================================================== */
+
+/* Auth Cards */
+.auth-card {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.auth-card:active {
+  transform: scale(0.985);
+}
+
+.auth-card.line {
+  border: 2px solid var(--green);
+}
+
+.auth-card.guest {
+  border: 1.5px solid var(--border-warm);
+}
+
+.line-badge,
+.guest-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: var(--fs-xs);
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.line-badge {
+  background: var(--green);
+  color: #fff;
+}
+
+.guest-badge {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.auth-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+
+.auth-title {
+  font-size: var(--fs-body);
+  font-weight: 900;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.auth-sub {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  line-height: var(--lh-base);
+}
+
+.chevron {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}

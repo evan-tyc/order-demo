@@ -1,0 +1,105 @@
+/* ==========================================================================
+   Tokens — Global CSS Variables & Type-Mode Scale Overrides
+   Scope: :root, .phone-shell (variables only), [data-type-mode]
+   ========================================================================== */
+
+:root {
+  --bg-stage: #FAF3E8;
+  --bg-canvas: #FFE3B2;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F7D399;
+  --border-warm: #E5BC7E;
+  --border-hairline: rgba(85, 39, 15, 0.12);
+  --text-primary: #55270F;
+  --text-secondary: #7D482A;
+  --brand: #F5AF42;
+  --brand-soft: #FFF0D1;
+  --green: #1E7E48;
+  --green-bg: #E8F5EE;
+  --amber: #C65327;
+  --amber-bg: #FCEBE3;
+  --amber-border: #E89A78;
+  --red: #C53030;
+  --red-bg: #FFF1F2;
+  --phone-scale: 1;
+}
+
+.phone-shell {
+  --fs-xs: 13px;
+  --fs-sm: 15px;
+  --fs-body: 17px;
+  --fs-lg: 19px;
+  --fs-xl: 22px;
+  --fs-cta: 17px;
+  --h-cta: 52px;
+  --fs-btn-sm: 15px;
+  --h-btn-sm: 44px;
+  --fs-chip: 15px;
+  --h-chip: 40px;
+  --sz-step: 36px;
+  --fs-step: 18px;
+  --fs-qty: 16px;
+  --ls-base: 0.02em;
+  --lh-base: 1.45;
+}
+
+#customer-phone[data-type-mode="large"] {
+  --fs-xs: 15px;
+  --fs-sm: 18px;
+  --fs-body: 21px;
+  --fs-lg: 23px;
+  --fs-xl: 26px;
+  --fs-cta: 22px;
+  --h-cta: 58px;
+  --fs-btn-sm: 18px;
+  --h-btn-sm: 48px;
+  --fs-chip: 18px;
+  --h-chip: 44px;
+  --sz-step: 42px;
+  --fs-step: 21px;
+  --fs-qty: 19px;
+  --ls-base: 0.04em;
+  --lh-base: 1.55;
+}
+
+#merchant-phone[data-type-mode="large"] {
+  --fs-xs: 14px;
+  --fs-sm: 16px;
+  --fs-body: 19px;
+  --fs-lg: 22px;
+  --fs-xl: 24px;
+  --fs-cta: 20px;
+  --h-cta: 56px;
+  --fs-btn-sm: 17px;
+  --h-btn-sm: 46px;
+  --fs-chip: 16px;
+  --h-chip: 42px;
+  --sz-step: 38px;
+  --fs-step: 20px;
+  --fs-qty: 18px;
+  --fs-tab: 14px;
+  --h-tab-btn: 52px;
+  --ls-base: 0.03em;
+  --lh-base: 1.5;
+}
+
+#merchant-phone[data-type-mode="easy"] {
+  --fs-xs: 15px;
+  --fs-sm: 18px;
+  --fs-body: 20px;
+  --fs-lg: 24px;
+  --fs-xl: 26px;
+  --fs-cta: 24px;
+  --h-cta: 64px;
+  --fs-btn-sm: 20px;
+  --h-btn-sm: 52px;
+  --fs-chip: 19px;
+  --h-chip: 46px;
+  --sz-step: 44px;
+  --fs-step: 23px;
+  --fs-qty: 21px;
+  --fs-tab: 15px;
+  --h-tab-btn: 58px;
+  --ls-base: 0.045em;
+  --lh-base: 1.55;
+}

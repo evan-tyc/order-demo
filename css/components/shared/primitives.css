@@ -1,0 +1,266 @@
+/* ==========================================================================
+   Shared Component — Primitives (Pills, Cards, Segmented, Buttons, Banners)
+   Scope: .pill*, .card*, .section-label, .segmented, .seg-btn, .cta-btn*,
+          .btn-row, .btn-sm*, .t-notice-bar, .alert-banner*
+   ========================================================================== */
+
+/* Badges & Pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.pill-green {
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.pill-amber {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+}
+
+.pill-amber-solid {
+  background: var(--amber);
+  color: #fff;
+}
+
+.pill-red {
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid rgba(197, 48, 48, 0.28);
+}
+
+.pill-brand {
+  background: var(--brand-soft);
+  color: var(--text-primary);
+  border: 1px solid var(--border-warm);
+}
+
+/* Cards */
+.card,
+.card-amber,
+.card-green-border,
+.card-brand-border,
+.card-subtle {
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-warm);
+}
+
+.card-amber {
+  background: var(--amber-bg);
+  border: 1.5px solid var(--amber-border);
+}
+
+.card-green-border {
+  background: var(--bg-surface);
+  border: 2px solid var(--green);
+}
+
+.card-brand-border {
+  background: var(--bg-surface);
+  border: 2px solid var(--brand);
+}
+
+.card-subtle {
+  background: var(--bg-subtle);
+  border: 1.5px dashed var(--border-warm);
+  padding: 16px;
+}
+
+.section-label {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* Segmented Control */
+.segmented {
+  display: flex;
+  background: var(--bg-subtle);
+  padding: 4px;
+  border-radius: 14px;
+  gap: 4px;
+}
+
+.seg-btn {
+  flex: 1;
+  min-height: var(--h-btn-sm);
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.seg-btn.active {
+  background: var(--brand);
+  color: var(--text-primary);
+  box-shadow: 0 2px 6px rgba(85, 39, 15, 0.12);
+}
+
+/* CTA Buttons */
+.cta-btn {
+  width: 100%;
+  min-height: var(--h-cta);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--brand);
+  border: 1.5px solid var(--text-primary);
+  font-size: var(--fs-cta);
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 2px 0 var(--text-primary);
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.cta-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--text-primary);
+}
+
+.cta-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cta-btn-green {
+  background: var(--green);
+  color: #fff;
+  border-color: #145832;
+  box-shadow: 0 2px 0 #145832;
+}
+
+.cta-btn-red {
+  background: var(--red);
+  color: #fff;
+  border-color: #821818;
+  box-shadow: 0 2px 0 #821818;
+}
+
+/* Small Buttons */
+.btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-row .btn-sm {
+  padding-left: 8px;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+
+.btn-sm {
+  min-height: var(--h-btn-sm);
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: var(--fs-btn-sm);
+  font-weight: 700;
+  line-height: 1.25;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.btn-sm-outline {
+  border: 1.5px solid var(--border-warm);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.btn-sm-primary {
+  flex: 1;
+  background: var(--brand);
+  border: 1.5px solid var(--text-primary);
+  color: var(--text-primary);
+  font-weight: 900;
+}
+
+.btn-sm-green {
+  flex: 1;
+  background: var(--green);
+  color: #fff;
+  font-weight: 900;
+}
+
+.btn-sm-red {
+  border: 1.5px solid rgba(197, 48, 48, 0.35);
+  background: var(--red-bg);
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* Easy Mode Tactile Borders & Shadows */
+#merchant-phone[data-type-mode="easy"] .cta-btn,
+#merchant-phone[data-type-mode="easy"] .btn-sm,
+#merchant-phone[data-type-mode="easy"] .step-btn,
+#merchant-phone[data-type-mode="easy"] .chip {
+  border-width: 2px;
+}
+
+#merchant-phone[data-type-mode="easy"] .cta-btn {
+  box-shadow: 0 3px 0 var(--text-primary);
+}
+
+#merchant-phone[data-type-mode="easy"] .cta-btn-green {
+  box-shadow: 0 3px 0 #145832;
+}
+
+#merchant-phone[data-type-mode="easy"] .cta-btn-red {
+  box-shadow: 0 3px 0 #821818;
+}
+
+/* Notice & Alert Banners */
+.t-notice-bar {
+  background: var(--green-bg);
+  color: var(--green);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: var(--lh-base);
+}
+
+.alert-banner {
+  border-radius: 16px;
+  padding: 10px 12px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: var(--lh-base);
+}
+
+.alert-banner-red {
+  background: var(--red-bg);
+  border: 1.5px solid rgba(197, 48, 48, 0.35);
+  color: var(--red);
+}
+
+.alert-banner-amber {
+  background: var(--amber-bg);
+  border: 1.5px solid var(--amber-border);
+  color: var(--amber);
+}

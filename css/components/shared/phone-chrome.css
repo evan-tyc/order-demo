@@ -1,0 +1,291 @@
+/* ==========================================================================
+   Shared Component — Phone Shell, Status Bar, Headers, Body & Bottom Bar
+   Scope: .phone-shell, .ios-status-bar, .cust-header, .merch-topbar,
+          .phone-body, .merch-body, .bottom-bar, .footer-meta, .home-indicator
+   ========================================================================== */
+
+/* iPhone 17 Pro Shell (402 x 874) */
+.phone-shell {
+  position: relative;
+  width: 402px;
+  height: 874px;
+  border-radius: 44px;
+  border: 2px solid var(--text-primary);
+  background: var(--bg-canvas);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 50px rgba(85, 39, 15, 0.16), 0 4px 12px rgba(85, 39, 15, 0.08);
+  flex-shrink: 0;
+  letter-spacing: var(--ls-base);
+  line-height: var(--lh-base);
+}
+
+@keyframes syncFlash {
+  0% { box-shadow: 0 0 0 0 rgba(245, 175, 66, 0.85), 0 20px 50px rgba(85, 39, 15, 0.16); }
+  50% { box-shadow: 0 0 0 8px rgba(245, 175, 66, 0.35), 0 20px 50px rgba(85, 39, 15, 0.16); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 175, 66, 0), 0 20px 50px rgba(85, 39, 15, 0.16); }
+}
+
+.phone-shell.sync-flash {
+  animation: syncFlash 0.65s ease-out;
+}
+
+/* Status Bar */
+.ios-status-bar {
+  height: 54px;
+  padding: 10px 24px;
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.status-time {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  width: 54px;
+}
+
+.dynamic-island {
+  width: 120px;
+  height: 32px;
+  border-radius: 999px;
+  background: #1C100B;
+}
+
+.status-right {
+  width: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.battery-icon {
+  width: 22px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--text-primary);
+  position: relative;
+}
+
+.battery-icon::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: 3px;
+  width: 2px;
+  height: 5px;
+  border-radius: 0 1px 1px 0;
+  background: var(--text-primary);
+}
+
+/* Top Headers */
+.cust-header,
+.merch-topbar {
+  min-height: 56px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.cust-header {
+  padding: 8px 16px;
+  gap: 8px;
+}
+
+.cust-header-title {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.cust-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.type-toggle-btn {
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 900;
+  border: 1.5px solid var(--border-warm);
+  background: var(--brand-soft);
+  color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.type-toggle-btn.active {
+  background: var(--text-primary);
+  color: #fff;
+  border-color: var(--text-primary);
+}
+
+.back-btn {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-secondary);
+  padding: 6px 4px;
+  min-height: 40px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.back-btn:hover {
+  color: var(--text-primary);
+}
+
+.merch-topbar {
+  padding: 8px 14px;
+  gap: 6px;
+}
+
+.printer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  border: 1px solid var(--border-warm);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.printer-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.merch-title {
+  font-size: var(--fs-body);
+  font-weight: 900;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+/* Scrollable Body */
+.phone-body,
+.merch-body {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-warm) transparent;
+}
+
+.phone-body {
+  padding: 16px 20px;
+  gap: 14px;
+}
+
+.merch-body {
+  padding: 14px 16px;
+  gap: 12px;
+}
+
+/* Bottom Action Bar & Home Indicator */
+/* Bottom Action Bar & Home Indicator */
+.bottom-bar {
+  background: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid var(--border-warm);
+  padding: 12px 20px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.footer-meta {
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+.home-indicator {
+  width: 134px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--text-primary);
+  opacity: 0.25;
+  margin: 4px auto 2px;
+}
+
+@media (max-width: 768px) {
+  .phone-shell {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  .phone-shell.sync-flash {
+    animation: none;
+  }
+
+  .ios-status-bar,
+  .home-indicator {
+    display: none !important;
+  }
+
+  .cust-header,
+  .merch-topbar {
+    min-height: calc(56px + env(safe-area-inset-top, 0px));
+    gap: 8px;
+  }
+
+  .cust-header {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 8px calc(16px + env(safe-area-inset-left, 0px));
+  }
+
+  .merch-topbar {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 8px calc(14px + env(safe-area-inset-left, 0px));
+  }
+
+  .phone-body,
+  .merch-body {
+    padding: 14px calc(16px + env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .bottom-bar {
+    padding: 12px calc(16px + env(safe-area-inset-right, 0px)) max(20px, calc(12px + env(safe-area-inset-bottom, 0px))) calc(16px + env(safe-area-inset-left, 0px));
+  }
+
+  .bottom-bar.bottom-bar-empty {
+    display: none;
+  }
+}
+
+@media (max-width: 390px) {
+  .printer-pill {
+    padding: 3px 8px;
+  }
+}

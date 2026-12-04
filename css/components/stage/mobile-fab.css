@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Stage Component — Mobile Draggable Switcher FAB & Bottom Sheet
+   Scope: .mobile-fab*, .mobile-sheet-*, .ms-role-btn*, .ms-reset-btn
+   ========================================================================== */
+
+/* Mobile Draggable Switcher FAB & Bottom Sheet */
+@keyframes mobileDotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.22); opacity: 0.78; }
+}
+
+.mobile-fab {
+  position: fixed;
+  z-index: 80;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(85, 39, 15, 0.78);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 14px rgba(45, 20, 8, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+}
+
+.mobile-fab.dragging {
+  background: rgba(85, 39, 15, 0.95);
+  transform: scale(1.06);
+}
+
+.mobile-fab.snapping {
+  transition: left 0.2s cubic-bezier(0.22, 1, 0.36, 1), top 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-fab-dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 2px solid #fff;
+  animation: mobileDotPulse 1.8s infinite;
+}
+
+.mobile-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(45, 20, 8, 0.48);
+  display: flex;
+  align-items: flex-end;
+  padding: 12px calc(12px + env(safe-area-inset-right, 0px)) max(20px, calc(12px + env(safe-area-inset-bottom, 0px))) calc(12px + env(safe-area-inset-left, 0px));
+}
+
+.mobile-sheet-card {
+  width: 100%;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg-surface);
+  border: 2px solid var(--text-primary);
+  border-radius: 24px;
+  padding: 18px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.2);
+}
+
+.mobile-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mobile-sheet-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.mobile-sheet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ms-role-btn {
+  position: relative;
+  min-height: 52px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-warm);
+  background: var(--brand-soft);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ms-role-btn.active {
+  background: var(--brand);
+  border-color: var(--text-primary);
+  font-weight: 900;
+  box-shadow: 0 2px 0 var(--text-primary);
+}
+
+.ms-reset-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-warm);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+}

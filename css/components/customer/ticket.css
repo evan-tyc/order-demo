@@ -1,0 +1,102 @@
+/* ==========================================================================
+   Customer Component — Ticket, Barcode & Progress Steps
+   Scope: .ticket-card, .ticket-num, .barcode-box, .barcode-bars,
+          .progress-steps, .prog-step*
+   ========================================================================== */
+
+/* Ticket & Barcode */
+.ticket-card {
+  background: var(--bg-surface);
+  border: 2px solid var(--text-primary);
+  border-radius: 18px;
+  padding: 18px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ticket-num {
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.barcode-box {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-warm);
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.barcode-bars {
+  width: 100%;
+  height: 44px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--text-primary) 0px, var(--text-primary) 3px,
+    transparent 3px, transparent 6px,
+    var(--text-primary) 6px, var(--text-primary) 8px,
+    transparent 8px, transparent 13px,
+    var(--text-primary) 13px, var(--text-primary) 17px,
+    transparent 17px, transparent 20px,
+    var(--text-primary) 20px, var(--text-primary) 22px,
+    transparent 22px, transparent 27px
+  );
+  border-radius: 4px;
+}
+
+.progress-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.prog-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  text-align: center;
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+}
+
+.prog-step-num {
+  font-size: var(--fs-xs);
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+
+.prog-step-state {
+  font-size: calc(var(--fs-xs) - 1px);
+  font-weight: 700;
+  line-height: 1.2;
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+.prog-step.done {
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.prog-step.active {
+  background: var(--brand);
+  color: var(--text-primary);
+}

@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Stage Component — Presentation Toolbar & Single-Phone Switcher
+   Scope: .pres-toolbar, .toolbar-*, .view-mode-group, .tb-*, .show-tb-pill,
+          .phone-switcher, .switch-pill, .unread-dot
+   ========================================================================== */
+
+/* Presentation Toolbar */
+.pres-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 52px;
+  padding: 6px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-warm);
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.toolbar-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px var(--green-bg);
+}
+
+.toolbar-title {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.view-mode-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-canvas);
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border-warm);
+}
+
+.tb-group-label {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--text-secondary);
+  padding: 0 6px 0 7px;
+  white-space: nowrap;
+}
+
+.tb-btn {
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tb-btn.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(85, 39, 15, 0.12);
+}
+
+.tb-btn-outline {
+  border: 1px solid var(--border-warm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.tb-btn-outline:hover {
+  background: var(--brand-soft);
+}
+
+.show-tb-pill {
+  position: fixed;
+  top: 10px;
+  right: 12px;
+  z-index: 60;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(85, 39, 15, 0.85);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Single-Phone Switcher */
+.phone-switcher {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px 4px;
+}
+
+.switch-pill {
+  position: relative;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-warm);
+  color: var(--text-secondary);
+}
+
+.switch-pill.active {
+  background: var(--brand);
+  border-color: var(--text-primary);
+  color: var(--text-primary);
+}
+
+.unread-dot {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 2px #fff;
+}
+
+@media (max-width: 900px) {
+  .toolbar-title {
+    font-size: 13px;
+  }
+  .view-mode-group {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .pres-toolbar,
+  .show-tb-pill,
+  .phone-switcher {
+    display: none !important;
+  }
+}
