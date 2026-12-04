@@ -34,7 +34,7 @@
 }
 
 .t-item-line {
-  font-size: var(--fs-body);
+  font-size: var(--fs-key-item, var(--fs-body));
   font-weight: 700;
   color: var(--text-primary);
   line-height: var(--lh-base);
@@ -104,7 +104,7 @@
 }
 
 .t-price-lg {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-key-num, var(--fs-lg));
   font-weight: 900;
   color: var(--amber);
   white-space: nowrap;

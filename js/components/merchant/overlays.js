@@ -39,9 +39,16 @@ export function renderMerchantOverlay(state, soldOutCount) {
       <div class="sheet-backdrop">
         <div class="sheet-card">
           <div class="sheet-handle"></div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div class="sheet-header">
             <span class="sheet-title">攤位即時控管</span>
-            ${statusPill}
+            <div class="sheet-header-actions">
+              ${statusPill}
+              <button class="sheet-close-btn" type="button" data-action="close-merch-overlay-only" aria-label="關閉攤位即時控管">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
           </div>
 
           <div class="section-label" style="margin-bottom:-4px;">字級與操作模式</div>

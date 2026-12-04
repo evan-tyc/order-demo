@@ -187,7 +187,7 @@
 }
 
 .settlement-hero-amount {
-  font-size: 36px;
+  font-size: var(--fs-settlement-hero, 36px);
   font-weight: 900;
   color: var(--text-primary);
   line-height: 1.15;
@@ -213,7 +213,7 @@
 }
 
 .settlement-stat-val {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-key-num, var(--fs-lg));
   font-weight: 900;
   color: var(--amber);
   font-variant-numeric: tabular-nums;
@@ -270,7 +270,7 @@
 }
 
 .summary-stat-val {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-key-num, var(--fs-lg));
   font-weight: 900;
   color: var(--text-primary);
   line-height: 1.2;

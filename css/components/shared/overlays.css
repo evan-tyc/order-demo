@@ -1,6 +1,7 @@
 /* ==========================================================================
    Shared Component — iOS Sheet Overlay & Phone Toast
-   Scope: .sheet-backdrop, .sheet-card, .sheet-handle, .sheet-title,
+   Scope: .sheet-backdrop, .sheet-card, .sheet-handle, .sheet-header,
+          .sheet-header-actions, .sheet-close-btn, .sheet-title,
           .sheet-desc, .phone-toast
    ========================================================================== */
 
@@ -38,7 +39,50 @@
   margin: -6px auto 2px;
 }
 
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sheet-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sheet-close-btn {
+  width: var(--sz-step);
+  height: var(--sz-step);
+  border-radius: 50%;
+  background: var(--bg-stage);
+  border: 1.5px solid var(--border-warm);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.sheet-close-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.sheet-close-btn:hover {
+  background: var(--brand-soft);
+}
+
+.sheet-close-btn:active {
+  transform: scale(0.94);
+}
+
 .sheet-title {
+  min-width: 0;
   font-size: var(--fs-lg);
   font-weight: 900;
   color: var(--text-primary);

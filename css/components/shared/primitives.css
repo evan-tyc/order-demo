@@ -234,6 +234,15 @@
   box-shadow: 0 3px 0 #821818;
 }
 
+#merchant-phone[data-type-mode="easy"] .spec-pill {
+  font-size: var(--fs-spec-pill, var(--fs-xs));
+  padding: 5px 12px;
+}
+
+#merchant-phone[data-type-mode="easy"] .seg-btn {
+  font-size: var(--fs-btn-sm);
+}
+
 /* Notice & Alert Banners */
 .t-notice-bar {
   background: var(--green-bg);

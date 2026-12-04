@@ -63,43 +63,47 @@
 }
 
 #merchant-phone[data-type-mode="large"] {
-  --fs-xs: 14px;
-  --fs-sm: 16px;
-  --fs-body: 19px;
-  --fs-lg: 22px;
-  --fs-xl: 24px;
-  --fs-cta: 20px;
-  --h-cta: 56px;
-  --fs-btn-sm: 17px;
-  --h-btn-sm: 46px;
-  --fs-chip: 16px;
-  --h-chip: 42px;
-  --sz-step: 38px;
-  --fs-step: 20px;
-  --fs-qty: 18px;
-  --fs-tab: 14px;
+  --fs-xs: 15px;
+  --fs-sm: 18px;
+  --fs-body: 21px;
+  --fs-lg: 23px;
+  --fs-xl: 26px;
+  --fs-cta: 22px;
+  --h-cta: 58px;
+  --fs-btn-sm: 18px;
+  --h-btn-sm: 48px;
+  --fs-chip: 18px;
+  --h-chip: 44px;
+  --sz-step: 42px;
+  --fs-step: 21px;
+  --fs-qty: 19px;
+  --fs-tab: 15px;
   --h-tab-btn: 52px;
-  --ls-base: 0.03em;
-  --lh-base: 1.5;
+  --ls-base: 0.04em;
+  --lh-base: 1.55;
 }
 
 #merchant-phone[data-type-mode="easy"] {
   --fs-xs: 15px;
   --fs-sm: 18px;
-  --fs-body: 20px;
-  --fs-lg: 24px;
-  --fs-xl: 26px;
-  --fs-cta: 24px;
-  --h-cta: 64px;
+  --fs-body: 21px;
+  --fs-lg: 26px;
+  --fs-xl: 32px;
+  --fs-key-item: 24px;
+  --fs-key-num: 28px;
+  --fs-spec-pill: 18px;
+  --fs-settlement-hero: 40px;
+  --fs-cta: 25px;
+  --h-cta: 66px;
   --fs-btn-sm: 20px;
-  --h-btn-sm: 52px;
-  --fs-chip: 19px;
-  --h-chip: 46px;
-  --sz-step: 44px;
-  --fs-step: 23px;
-  --fs-qty: 21px;
-  --fs-tab: 15px;
-  --h-tab-btn: 58px;
-  --ls-base: 0.045em;
+  --h-btn-sm: 56px;
+  --fs-chip: 20px;
+  --h-chip: 50px;
+  --sz-step: 48px;
+  --fs-step: 24px;
+  --fs-qty: 22px;
+  --fs-tab: 17px;
+  --h-tab-btn: 60px;
+  --ls-base: 0.04em;
   --lh-base: 1.55;
 }
