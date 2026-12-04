@@ -48,7 +48,9 @@
       ...createDefaultPosDraft(),
       posQueue: [],
       custOverlay: null, // null | 'dinein'
-      merchOverlay: null, // null | 'thermal' | 'control' | 'close-confirm' | 'settlement'
+      merchOverlay: null, // null | 'control' | 'close-confirm' | 'settlement'
+      merchSnackbar: null,
+      fryerUnread: false,
       dailyLedger: {
         baseCashAmount: 2480,
         baseCashCount: 24,
@@ -76,6 +78,7 @@
 
   let state = createInitialState();
   let toastTimers = { cust: null, merch: null };
+  let snackbarTimer = null;
 
   const $custPhone = document.getElementById('customer-phone');
   const $merchPhone = document.getElementById('merchant-phone');
@@ -237,6 +240,23 @@
       clearTimeout(toastTimers.merch);
       toastTimers.merch = setTimeout(() => { state.merchToast = null; render(); }, 2200);
     }
+    render();
+  }
+
+  function clearMerchSnackbar() {
+    clearTimeout(snackbarTimer);
+    snackbarTimer = null;
+    state.merchSnackbar = null;
+  }
+
+  function showMerchSnackbar(config, duration = 4000) {
+    clearTimeout(snackbarTimer);
+    state.merchSnackbar = config;
+    snackbarTimer = setTimeout(() => {
+      state.merchSnackbar = null;
+      snackbarTimer = null;
+      render();
+    }, duration);
     render();
   }
 
@@ -634,6 +654,7 @@
 
     if (tab === 'Tab1Idle' || tab === 'Tab1Cash046') {
       const isCash046 = tab === 'Tab1Cash046';
+      const fryingCount = 3 + (state.custStep === 'Step04Frying' ? 1 : 0) + state.posQueue.length;
       bodyHTML = `
         <div class="summary-strip" aria-label="訂單數量概覽">
           <div class="summary-stat">
@@ -646,7 +667,7 @@
           </div>
           <div class="summary-stat">
             <span class="summary-stat-label">油鍋中</span>
-            <span class="summary-stat-val">3</span>
+            <span class="summary-stat-val">${fryingCount}</span>
           </div>
         </div>
 
@@ -909,6 +930,7 @@
           </button>
           <button class="tab-btn ${activeGroup === 'fryer' ? 'active' : ''}" type="button" data-action="tab-fryer">
             <span class="tab-label">油鍋排程</span>
+            ${state.fryerUnread ? '<span class="tab-badge"></span>' : ''}
           </button>
           <button class="tab-btn ${activeGroup === 'pickup' ? 'active' : ''}" type="button" data-action="tab-pickup">
             <span class="tab-label">叫號交餐</span>
@@ -921,17 +943,7 @@
       </div>`;
 
     let overlayHTML = '';
-    if (state.merchOverlay === 'thermal') {
-      overlayHTML = `
-      <div class="sheet-backdrop" data-backdrop="merch">
-        <div class="sheet-card">
-          <div class="sheet-handle"></div>
-          <div class="sheet-title">已收現並出單 (#046)</div>
-          <div class="sheet-desc">熱感機已於 24ms 內列印廚房工單，#046 已自動移入「油鍋排程」等待下鍋！</div>
-          <button class="cta-btn" type="button" data-action="goto-fryer-from-sheet">前往油鍋排程查看 ➔</button>
-        </div>
-      </div>`;
-    } else if (state.merchOverlay === 'control') {
+    if (state.merchOverlay === 'control') {
       const statusPill = state.storeStatus === 'closed'
         ? '<span class="pill pill-red">已打烊</span>'
         : state.storeStatus === 'closing'
@@ -1056,10 +1068,18 @@
       </div>`;
     }
 
+    const snackbarHTML = state.merchSnackbar ? `
+      <div class="merch-snackbar" role="status" aria-live="polite">
+        <div class="merch-snackbar-text">
+          <div class="merch-snackbar-title">${state.merchSnackbar.title}</div>
+          <div class="merch-snackbar-sub">${state.merchSnackbar.subtitle}</div>
+        </div>
+        <button class="merch-snackbar-btn" type="button" data-action="${state.merchSnackbar.action}">${state.merchSnackbar.actionLabel}</button>
+      </div>` : '';
     const toastHTML = state.merchToast ? `<div class="phone-toast">${state.merchToast}</div>` : '';
     const isFastPosTab = tab === 'Tab4FastPOS' || tab === 'Tab4SoldOut';
 
-    $merchPhone.innerHTML = `${statusBarHTML()}${topBarHTML}<div class="merch-body${isFastPosTab ? ' pos-compact' : ''}">${bodyHTML}</div>${tabBarHTML}${overlayHTML}${toastHTML}`;
+    $merchPhone.innerHTML = `${statusBarHTML()}${topBarHTML}<div class="merch-body${isFastPosTab ? ' pos-compact' : ''}">${bodyHTML}</div>${tabBarHTML}${overlayHTML}${snackbarHTML}${toastHTML}`;
     $capMerch.textContent = tab;
   }
 
@@ -1201,6 +1221,8 @@
       if (state.storeStatus !== 'open') {
         state.custStep = 'Step01';
       } else {
+        clearTimeout(snackbarTimer);
+        snackbarTimer = null;
         const keepView = { viewMode: state.viewMode, activePhone: state.activePhone, toolbarHidden: state.toolbarHidden };
         state = Object.assign(createInitialState(), keepView);
         flashPhone('merchant');
@@ -1212,11 +1234,7 @@
   // Event delegation for Merchant Phone
   $merchPhone.addEventListener('click', (e) => {
     if (e.target.classList.contains('sheet-backdrop')) {
-      const prevOverlay = state.merchOverlay;
       state.merchOverlay = null;
-      if (prevOverlay === 'thermal') {
-        state.merchTab = 'Tab2Fryer046';
-      }
       render();
       return;
     }
@@ -1225,12 +1243,17 @@
     const act = btn.dataset.action;
 
     if (act === 'tab-audit') {
+      clearMerchSnackbar();
       state.merchTab = state.custStep === 'Step04Cash' ? 'Tab1Cash046' : 'Tab1Idle';
     } else if (act === 'tab-fryer') {
+      clearMerchSnackbar();
+      state.fryerUnread = false;
       state.merchTab = 'Tab2Fryer046';
     } else if (act === 'tab-pickup') {
+      clearMerchSnackbar();
       state.merchTab = state.custStep === 'Step05Done' ? 'Tab3PickupDone' : 'Tab3PickupReady';
     } else if (act === 'tab-fastpos') {
+      clearMerchSnackbar();
       state.merchTab = getSoldOutCount() > 0 ? 'Tab4SoldOut' : 'Tab4FastPOS';
     } else if (act === 'open-control-sheet') {
       state.merchOverlay = 'control';
@@ -1292,11 +1315,21 @@
         state.dailyLedger.extraCashCount += 1;
         state.dailyLedger.order046Settled = true;
       }
-      state.merchOverlay = 'thermal';
-      state.custStep = 'Step04Frying';
-      flashPhone('customer');
-    } else if (act === 'close-merch-overlay' || act === 'goto-fryer-from-sheet') {
       state.merchOverlay = null;
+      state.merchTab = 'Tab1Idle';
+      state.custStep = 'Step04Frying';
+      state.fryerUnread = true;
+      flashPhone('customer');
+      showMerchSnackbar({
+        title: '✓ #046 已收現並印單',
+        subtitle: '熱感機 24ms 出單・已入油鍋',
+        actionLabel: '前往油鍋 ➔',
+        action: 'goto-fryer-from-snackbar'
+      }, 4000);
+      return;
+    } else if (act === 'goto-fryer-from-snackbar') {
+      clearMerchSnackbar();
+      state.fryerUnread = false;
       state.merchTab = 'Tab2Fryer046';
     } else if (act === 'merch-fryer-done') {
       state.merchTab = 'Tab3PickupReady';
@@ -1378,6 +1411,8 @@
   $switchCust.addEventListener('click', () => { state.activePhone = 'customer'; state.unreadCust = false; render(); });
   $switchMerch.addEventListener('click', () => { state.activePhone = 'merchant'; state.unreadMerch = false; render(); });
   document.getElementById('btn-reset').addEventListener('click', () => {
+    clearTimeout(snackbarTimer);
+    snackbarTimer = null;
     const keepView = { viewMode: state.viewMode, activePhone: state.activePhone, toolbarHidden: state.toolbarHidden };
     state = Object.assign(createInitialState(), keepView);
     render();
@@ -1404,6 +1439,8 @@
     render();
   });
   $msReset.addEventListener('click', () => {
+    clearTimeout(snackbarTimer);
+    snackbarTimer = null;
     const keepView = { viewMode: state.viewMode, activePhone: state.activePhone, toolbarHidden: state.toolbarHidden };
     state = Object.assign(createInitialState(), keepView);
     $mobileSheet.classList.add('hidden');

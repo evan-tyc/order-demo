@@ -1129,6 +1129,73 @@ button {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
 
+@keyframes snackbarIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.merch-snackbar {
+  position: absolute;
+  bottom: 78px;
+  left: 14px;
+  right: 14px;
+  z-index: 24;
+  background: var(--text-primary);
+  color: #fff;
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 8px 24px rgba(45, 20, 8, 0.28);
+  animation: snackbarIn 0.2s ease-out;
+}
+
+.merch-snackbar-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.merch-snackbar-title {
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.merch-snackbar-sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.merch-snackbar-btn {
+  background: var(--brand);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.merch-snackbar-btn:hover {
+  filter: brightness(1.05);
+}
+
+.merch-snackbar-btn:active {
+  transform: scale(0.96);
+}
+
 @media (max-width: 900px) {
   .stage-wrap {
     padding: 8px 8px 20px;
@@ -1383,6 +1450,12 @@ button {
     top: calc(60px + env(safe-area-inset-top, 0px));
     left: calc(16px + env(safe-area-inset-left, 0px));
     right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+
+  .merch-snackbar {
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    right: calc(14px + env(safe-area-inset-right, 0px));
   }
 
   .sheet-backdrop {
