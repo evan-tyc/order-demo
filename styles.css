@@ -203,6 +203,10 @@ button {
   min-height: 100vh;
 }
 
+.stage-wrap.single-mode {
+  min-height: calc(100vh - 104px);
+}
+
 .dual-stage {
   display: flex;
   align-items: flex-start;
@@ -840,6 +844,8 @@ button {
   font-size: 18px;
   font-weight: 900;
   color: var(--amber);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Ticket & Barcode */
@@ -1082,6 +1088,9 @@ button {
 
 .sheet-card {
   width: 100%;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--bg-surface);
   border: 2px solid var(--text-primary);
   border-radius: 24px;
@@ -1245,7 +1254,7 @@ button {
   user-select: none;
   -webkit-user-select: none;
   right: calc(14px + env(safe-area-inset-right, 0px));
-  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
 }
 
 .mobile-fab.hidden {
@@ -1293,6 +1302,9 @@ button {
 
 .mobile-sheet-card {
   width: 100%;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--bg-surface);
   border: 2px solid var(--text-primary);
   border-radius: 24px;
@@ -1755,6 +1767,6 @@ button {
 
 @media (max-width: 768px) {
   .merch-body.pos-compact {
-    padding: 10px calc(14px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+    padding: 10px calc(14px + env(safe-area-inset-right, 0px)) calc(76px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
   }
 }

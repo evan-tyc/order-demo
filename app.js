@@ -62,6 +62,7 @@
         extraLinePayCount: 0,
         order046Settled: false
       },
+      order046Snapshot: null,
       custToast: null,
       merchToast: null,
       viewMode: window.innerWidth <= 900 ? 'single' : 'dual',
@@ -105,6 +106,7 @@
   const $msBadgeMerch = document.getElementById('ms-badge-merch');
   const $msReset = document.getElementById('ms-reset');
   let lastMobileNative = isMobileNative();
+  let userPickedViewMode = false;
   let fabPos = { customized: false, side: 'right', topRatio: 0.72 };
 
   function getSoldOutCount() {
@@ -186,24 +188,55 @@
 
   function formatCompactItems() {
     const items = [];
-    if (!state.soldOut.tofu && state.qtyTofu > 0) items.push(`招牌現炸脆皮臭豆腐 × ${state.qtyTofu}`);
-    if (!state.soldOut.doubao && state.qtyDoubao > 0) items.push(`泡菜豆包 × ${state.qtyDoubao}`);
-    if (!state.soldOut.kimchi && state.qtyKimchi > 0) items.push(`單點泡菜 × ${state.qtyKimchi}`);
-    return items.join(' • ') || '招牌現炸脆皮臭豆腐 × 1';
+    if (!state.soldOut.tofu && state.qtyTofu > 0) items.push(`招牌現炸脆皮臭豆腐\u00A0×\u00A0${state.qtyTofu}`);
+    if (!state.soldOut.doubao && state.qtyDoubao > 0) items.push(`泡菜豆包\u00A0×\u00A0${state.qtyDoubao}`);
+    if (!state.soldOut.kimchi && state.qtyKimchi > 0) items.push(`單點泡菜\u00A0×\u00A0${state.qtyKimchi}`);
+    return items.join(' • ') || '招牌現炸脆皮臭豆腐\u00A0×\u00A01';
   }
 
-  function getPrimaryTags() {
-    if (!state.soldOut.tofu && state.qtyTofu > 0) {
-      const s = state.specs.tofu;
+  function getOrderSpecGroups(qtys, specsMap, ignoreSoldOut = false) {
+    const groups = [];
+    if ((ignoreSoldOut || !state.soldOut.tofu) && qtys.tofu > 0) {
+      const s = specsMap.tofu;
       const fryShort = s.fry.startsWith('正常') ? '正常炸' : '酥一點';
-      return [fryShort, s.spice, s.garlic];
+      groups.push({ label: '臭豆腐', tags: [fryShort, s.spice, s.garlic] });
     }
-    if (!state.soldOut.doubao && state.qtyDoubao > 0) {
-      const s = state.specs.doubao;
+    if ((ignoreSoldOut || !state.soldOut.doubao) && qtys.doubao > 0) {
+      const s = specsMap.doubao;
       const fryShort = s.fry.startsWith('正常') ? '正常炸' : '酥一點';
-      return [fryShort, s.spice, s.garlic];
+      groups.push({ label: '豆包', tags: [fryShort, s.spice, s.garlic] });
     }
-    return ['免炸', '固定風味'];
+    if (!groups.length) {
+      groups.push({ label: null, tags: ['免炸', '固定風味'] });
+    }
+    return groups;
+  }
+
+  function renderSpecGroupsHTML(groups) {
+    if (groups.length <= 1) {
+      const tags = groups[0] ? groups[0].tags : ['免炸', '固定風味'];
+      return `<div style="display:flex;gap:6px;flex-wrap:wrap;">${tags.map(t => `<span class="pill pill-brand">${t}</span>`).join('')}</div>`;
+    }
+    return `
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        ${groups.map(g => `
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:11px;font-weight:900;color:var(--text-secondary);">${g.label}：</span>
+            ${g.tags.map(t => `<span class="pill pill-brand">${t}</span>`).join('')}
+          </div>
+        `).join('')}
+      </div>`;
+  }
+
+  function createOrder046Snapshot() {
+    const totals = getTotals();
+    return {
+      totalQty: totals.totalQty,
+      totalPrice: totals.totalPrice,
+      summary: formatOrderSummary(),
+      compactItems: formatCompactItems(),
+      specGroups: getOrderSpecGroups({ tofu: totals.tQty, doubao: totals.dQty, kimchi: totals.kQty }, state.specs, true)
+    };
   }
 
   function updateUnreadUI() {
@@ -272,6 +305,7 @@
 
   function renderCustomerPhone() {
     const { totalQty, totalPrice, tQty, dQty, kQty } = getTotals();
+    const snap = state.order046Snapshot;
     const step = state.custStep;
     const isClosedBrowsing = state.storeStatus !== 'open' && ['Step01', 'Step02', 'Step02SoldOut', 'Step03LinePay', 'Step03Cash'].includes(step);
     let headerHTML = '';
@@ -467,12 +501,12 @@
       bottomHTML = isLine
         ? `
           <div class="bottom-bar">
-            <button class="cta-btn cta-btn-green" type="button" data-action="pay-linepay">LINE Pay 立即付款 ➔</button>
+            <button class="cta-btn cta-btn-green" type="button" data-action="pay-linepay" ${totalQty === 0 ? 'disabled' : ''}>LINE Pay 立即付款 ➔</button>
             <div class="home-indicator"></div>
           </div>`
         : `
           <div class="bottom-bar">
-            <button class="cta-btn" type="button" data-action="pay-cash">現場付現取號 (#046) ➔</button>
+            <button class="cta-btn" type="button" data-action="pay-cash" ${totalQty === 0 ? 'disabled' : ''}>現場付現取號 (#046) ➔</button>
             <div class="home-indicator"></div>
           </div>`;
     } else if (step === 'Step04Cash') {
@@ -489,7 +523,7 @@
         </div>
 
         <div class="card-amber" style="display:flex;flex-direction:column;gap:4px;">
-          <div style="font-size:14px;font-weight:900;color:var(--amber);">請至櫃檯付現 NT$ ${totalPrice}</div>
+          <div style="font-size:14px;font-weight:900;color:var(--amber);">請至櫃檯付現 NT$ ${snap ? snap.totalPrice : totalPrice}</div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.45;">10 分鐘內完成付款即下鍋現炸</div>
         </div>
 
@@ -564,7 +598,7 @@
 
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
           <div style="font-size:13px;font-weight:900;">本次訂單</div>
-          <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;">${formatOrderSummary()}</div>
+          <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;">${snap ? snap.summary : formatOrderSummary()}</div>
           <div style="font-size:11px;font-weight:700;color:var(--green);">✓ 18:42 已完成取餐</div>
         </div>
       `;
@@ -620,10 +654,12 @@
   }
 
   function renderMerchantPhone() {
-    const { totalPrice } = getTotals();
+    const { totalPrice, tQty, dQty, kQty } = getTotals();
     const tab = state.merchTab;
-    const compactItems = formatCompactItems();
-    const tags = getPrimaryTags();
+    const snap = state.order046Snapshot;
+    const orderPrice = snap ? snap.totalPrice : totalPrice;
+    const compactItems = snap ? snap.compactItems : formatCompactItems();
+    const orderSpecGroups = snap ? snap.specGroups : getOrderSpecGroups({ tofu: tQty, doubao: dQty, kimchi: kQty }, state.specs);
     const soldOutCount = getSoldOutCount();
     const isStoreStopped = state.storeStatus !== 'open';
 
@@ -680,13 +716,11 @@
               </div>
               <span style="font-size:12px;font-weight:700;color:var(--amber);">剩餘 09:58</span>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <span style="font-size:13px;font-weight:700;">${compactItems}</span>
-              <span style="font-size:15px;font-weight:900;color:var(--amber);">NT$ ${totalPrice}</span>
+              <span style="font-size:15px;font-weight:900;color:var(--amber);white-space:nowrap;flex-shrink:0;">NT$ ${orderPrice}</span>
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${tags.map(t => `<span class="pill pill-brand">${t}</span>`).join('')}
-            </div>
+            ${renderSpecGroupsHTML(orderSpecGroups)}
             <div class="btn-row">
               <button class="btn-sm btn-sm-outline" type="button" data-action="merch-cancel-cash">取消</button>
               <button class="btn-sm btn-sm-primary" type="button" data-action="merch-confirm-cash">確認收現（印單）</button>
@@ -720,21 +754,27 @@
         </div>
       `;
     } else if (tab === 'Tab2Fryer046') {
+      const is046Frying = state.custStep === 'Step04Frying';
       bodyHTML = `
-        <div class="card-brand-border" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span style="font-size:18px;font-weight:900;">#046</span>
-              <span class="pill pill-amber">剛入鍋・已付款</span>
+        ${is046Frying ? `
+          <div class="card-brand-border" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:18px;font-weight:900;">#046</span>
+                <span class="pill pill-amber">剛入鍋・已付款</span>
+              </div>
+              <span style="font-size:18px;font-weight:900;color:var(--amber);">03:45</span>
             </div>
-            <span style="font-size:18px;font-weight:900;color:var(--amber);">03:45</span>
+            ${renderSpecGroupsHTML(orderSpecGroups)}
+            <div style="font-size:13px;font-weight:700;">${compactItems}</div>
+            <button class="cta-btn cta-btn-green" type="button" data-action="merch-fryer-done">✓ 起鍋完成（推播叫號）</button>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${tags.map(t => `<span class="pill pill-brand">${t}</span>`).join('')}
+        ` : `
+          <div class="card-subtle" style="text-align:center;display:flex;flex-direction:column;gap:4px;">
+            <div style="font-size:13px;font-weight:900;">目前無進行中主線訂單</div>
+            <div style="font-size:11px;color:var(--text-secondary);">待顧客完成付款或櫃檯確認收現後自動排入油鍋</div>
           </div>
-          <div style="font-size:13px;font-weight:700;">${compactItems}</div>
-          <button class="cta-btn cta-btn-green" type="button" data-action="merch-fryer-done">✓ 起鍋完成（推播叫號）</button>
-        </div>
+        `}
 
         <div class="section-label">待炸佇列（${1 + state.posQueue.length} 單）</div>
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
@@ -758,31 +798,41 @@
         `).join('')}
       `;
     } else if (tab === 'Tab3PickupReady') {
+      const is046Ready = state.custStep === 'Step05Ready';
+      const pickupSpecText = orderSpecGroups
+        .map(g => (orderSpecGroups.length > 1 && g.label ? `${g.label}（${g.tags.join(' / ')}）` : g.tags.join(' • ')))
+        .join('；');
       bodyHTML = `
         <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
           <span style="font-size:13px;font-weight:900;">出餐台 A / 叫號廣播</span>
           <div style="display:flex;gap:6px;">
-            <span class="pill pill-green">● 待取 2 組</span>
+            <span class="pill pill-green">● 待取 ${is046Ready ? 2 : 1} 組</span>
             <span class="pill pill-brand">保溫燈正常</span>
           </div>
         </div>
 
-        <div class="card-green-border" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span style="font-size:18px;font-weight:900;">#046</span>
-              <span class="pill pill-amber">已出餐 00:15</span>
+        ${is046Ready ? `
+          <div class="card-green-border" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:18px;font-weight:900;">#046</span>
+                <span class="pill pill-amber">已出餐 00:15</span>
+              </div>
+              <span class="pill pill-green">${state.isGuest ? '訪客取餐' : 'LINE 會員'}</span>
             </div>
-            <span class="pill pill-green">${state.isGuest ? '訪客取餐' : 'LINE 會員'}</span>
+            <div style="font-size:13px;font-weight:700;">${compactItems}</div>
+            <div style="font-size:12px;color:var(--text-secondary);">${pickupSpecText}（外帶自取）</div>
+            <div class="btn-row">
+              <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="merch-recall">重新叫號</button>
+              <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="merch-push">LINE 推播通知</button>
+            </div>
+            <button class="cta-btn cta-btn-green" type="button" data-action="merch-verify-pickup">✓ 完成核銷交餐</button>
           </div>
-          <div style="font-size:13px;font-weight:700;">${compactItems}</div>
-          <div style="font-size:12px;color:var(--text-secondary);">${tags.join(' • ')}（外帶自取）</div>
-          <div class="btn-row">
-            <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="merch-recall">重新叫號</button>
-            <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="merch-push">LINE 推播通知</button>
+        ` : `
+          <div class="card-subtle" style="text-align:center;">
+            <div style="font-size:13px;font-weight:900;">目前無已起鍋主線訂單</div>
           </div>
-          <button class="cta-btn cta-btn-green" type="button" data-action="merch-verify-pickup">✓ 完成核銷交餐</button>
-        </div>
+        `}
 
         <div class="section-label">待領餐清單</div>
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
@@ -1084,7 +1134,13 @@
   }
 
   function clampFabPosition() {
-    if (!fabPos.customized) return;
+    if (!fabPos.customized) {
+      $mobileFab.style.left = '';
+      $mobileFab.style.top = '';
+      $mobileFab.style.right = '';
+      $mobileFab.style.bottom = '';
+      return;
+    }
     const fabW = $mobileFab.offsetWidth || 44;
     const fabH = $mobileFab.offsetHeight || 44;
     const margin = 14;
@@ -1125,14 +1181,19 @@
     $toolbar.classList.toggle('hidden', state.toolbarHidden);
     $btnShowTb.classList.toggle('hidden', !state.toolbarHidden);
     $stageWrap.classList.toggle('toolbar-hidden', state.toolbarHidden);
+    $stageWrap.classList.toggle('single-mode', isSingle && !mobileNative && !state.toolbarHidden);
 
-    $mobileFab.classList.toggle('hidden', !mobileNative);
+    const hasPhoneSheet =
+      (state.activePhone === 'customer' && Boolean(state.custOverlay)) ||
+      (state.activePhone === 'merchant' && Boolean(state.merchOverlay));
+    $mobileFab.classList.toggle('hidden', !mobileNative || hasPhoneSheet);
     if (!mobileNative) {
       $mobileSheet.classList.add('hidden');
     }
 
     if (mobileNative) {
       document.documentElement.style.setProperty('--phone-scale', '1');
+      $dualStage.style.marginBottom = '';
       clampFabPosition();
     } else {
       // Responsive scale so both phones fit comfortably in the viewport
@@ -1141,7 +1202,9 @@
       const targetW = isSingle ? 402 : 860;
       const targetH = 910;
       const scale = Math.min(1, availW / targetW, availH / targetH);
-      document.documentElement.style.setProperty('--phone-scale', Math.max(0.45, scale).toFixed(3));
+      const finalScale = Math.max(0.45, scale);
+      document.documentElement.style.setProperty('--phone-scale', finalScale.toFixed(3));
+      $dualStage.style.marginBottom = `-${Math.ceil(targetH * (1 - finalScale))}px`;
     }
   }
 
@@ -1200,9 +1263,11 @@
     } else if (act === 'pick-cash') {
       state.custStep = 'Step03Cash';
     } else if (act === 'pay-linepay') {
+      if (getTotals().totalQty === 0) return;
       state.paymentMethod = 'LINEPay';
+      state.order046Snapshot = createOrder046Snapshot();
       if (!state.dailyLedger.order046Settled) {
-        state.dailyLedger.extraLinePayAmount += getTotals().totalPrice;
+        state.dailyLedger.extraLinePayAmount += state.order046Snapshot.totalPrice;
         state.dailyLedger.extraLinePayCount += 1;
         state.dailyLedger.order046Settled = true;
       }
@@ -1210,7 +1275,9 @@
       state.merchTab = 'Tab2Fryer046';
       flashPhone('merchant');
     } else if (act === 'pay-cash') {
+      if (getTotals().totalQty === 0) return;
       state.paymentMethod = 'Cash';
+      state.order046Snapshot = createOrder046Snapshot();
       state.custStep = 'Step04Cash';
       state.merchTab = 'Tab1Cash046';
       flashPhone('merchant');
@@ -1220,6 +1287,11 @@
     } else if (act === 'restart-flow') {
       if (state.storeStatus !== 'open') {
         state.custStep = 'Step01';
+        state.dailyLedger.order046Settled = false;
+        state.order046Snapshot = null;
+        if (state.merchTab === 'Tab3PickupDone') {
+          state.merchTab = 'Tab1Idle';
+        }
       } else {
         clearTimeout(snackbarTimer);
         snackbarTimer = null;
@@ -1279,6 +1351,10 @@
     } else if (act === 'reopen-store') {
       state.storeStatus = 'open';
       state.merchOverlay = null;
+      if (!hasActiveOrder046() && state.custStep !== 'Step05Done') {
+        state.dailyLedger.order046Settled = false;
+        state.order046Snapshot = null;
+      }
       flashPhone('customer');
       showToast('merchant', '已恢復營業，顧客端重新開放點餐');
       return;
@@ -1300,10 +1376,16 @@
       if (state.custStep === 'Step02' || state.custStep === 'Step02SoldOut') {
         state.custStep = getSoldOutCount() > 0 ? 'Step02SoldOut' : 'Step02';
         flashPhone('customer');
+      } else if (state.soldOut[item] && (state.custStep === 'Step03LinePay' || state.custStep === 'Step03Cash')) {
+        state.custStep = 'Step02SoldOut';
+        flashPhone('customer');
+        showToast('customer', '部分品項已售罄，請重新確認餐點');
+        return;
       }
     } else if (act === 'merch-cancel-cash') {
       state.merchTab = 'Tab1Idle';
       state.custStep = 'Step01';
+      state.order046Snapshot = null;
       if (state.storeStatus === 'closing' && !hasActiveOrder046()) {
         state.storeStatus = 'closed';
         state.merchOverlay = 'settlement';
@@ -1311,7 +1393,7 @@
       flashPhone('customer');
     } else if (act === 'merch-confirm-cash') {
       if (!state.dailyLedger.order046Settled) {
-        state.dailyLedger.extraCashAmount += getTotals().totalPrice;
+        state.dailyLedger.extraCashAmount += (state.order046Snapshot ? state.order046Snapshot.totalPrice : getTotals().totalPrice);
         state.dailyLedger.extraCashCount += 1;
         state.dailyLedger.order046Settled = true;
       }
@@ -1332,6 +1414,7 @@
       state.fryerUnread = false;
       state.merchTab = 'Tab2Fryer046';
     } else if (act === 'merch-fryer-done') {
+      if (state.custStep !== 'Step04Frying') return;
       state.merchTab = 'Tab3PickupReady';
       state.custStep = 'Step05Ready';
       flashPhone('customer');
@@ -1343,6 +1426,7 @@
       if (!state.isGuest) showToast('customer', 'LINE 通知：您的 #046 脆皮臭豆腐已起鍋，請至櫃檯取餐！');
       return;
     } else if (act === 'merch-verify-pickup') {
+      if (state.custStep !== 'Step05Ready') return;
       state.merchTab = 'Tab3PickupDone';
       state.custStep = 'Step05Done';
       if (state.storeStatus === 'closing' && !hasActiveOrder046()) {
@@ -1406,8 +1490,8 @@
   });
 
   // Toolbar & Switcher Events
-  $btnModeDual.addEventListener('click', () => { state.viewMode = 'dual'; render(); });
-  $btnModeSingle.addEventListener('click', () => { state.viewMode = 'single'; render(); });
+  $btnModeDual.addEventListener('click', () => { userPickedViewMode = true; state.viewMode = 'dual'; render(); });
+  $btnModeSingle.addEventListener('click', () => { userPickedViewMode = true; state.viewMode = 'single'; render(); });
   $switchCust.addEventListener('click', () => { state.activePhone = 'customer'; state.unreadCust = false; render(); });
   $switchMerch.addEventListener('click', () => { state.activePhone = 'merchant'; state.unreadMerch = false; render(); });
   document.getElementById('btn-reset').addEventListener('click', () => {
@@ -1468,17 +1552,21 @@
       origTop = rect.top;
       $mobileFab.classList.remove('snapping');
       $mobileFab.classList.add('dragging');
-      $mobileFab.style.right = 'auto';
-      $mobileFab.style.bottom = 'auto';
-      $mobileFab.style.left = `${origLeft}px`;
-      $mobileFab.style.top = `${origTop}px`;
     });
 
     $mobileFab.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      if (Math.hypot(dx, dy) > 6) moved = true;
+      if (Math.hypot(dx, dy) > 6) {
+        if (!moved) {
+          moved = true;
+          $mobileFab.style.right = 'auto';
+          $mobileFab.style.bottom = 'auto';
+          $mobileFab.style.left = `${origLeft}px`;
+          $mobileFab.style.top = `${origTop}px`;
+        }
+      }
       if (!moved) return;
       const fabW = $mobileFab.offsetWidth || 44;
       const fabH = $mobileFab.offsetHeight || 44;
@@ -1529,6 +1617,9 @@
   });
 
   window.addEventListener('resize', () => {
+    if (!userPickedViewMode) {
+      state.viewMode = window.innerWidth <= 900 ? 'single' : 'dual';
+    }
     const nowMobile = isMobileNative();
     if (nowMobile !== lastMobileNative) {
       lastMobileNative = nowMobile;
