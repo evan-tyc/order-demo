@@ -8,6 +8,10 @@
     { key: 'kimchi', name: '單點泡菜', shortName: '泡菜', price: 40, hasFry: false, hasCustom: false, badge: null, sub: '免客製' }
   ];
   const FRY_OPTIONS = ['正常（外酥內嫩）', '酥一點（金黃脆口）'];
+  const FRY_OPTION_META = [
+    { val: FRY_OPTIONS[0], title: '正常', sub: '外酥內嫩' },
+    { val: FRY_OPTIONS[1], title: '酥一點', sub: '金黃脆口' }
+  ];
   const SPICE_OPTIONS = ['不辣', '微辣', '小辣', '中辣', '大辣'];
   const GARLIC_OPTIONS = ['正常蒜', '多蒜', '素食不加'];
 
@@ -25,6 +29,26 @@
         doubao: { fry: FRY_OPTIONS[0], spice: '微辣', garlic: '正常蒜' }
       }
     };
+  }
+
+  const CUST_TYPE_STORAGE_KEY = 'order_demo_cust_type_mode';
+  const MERCH_TYPE_STORAGE_KEY = 'order_demo_merch_type_mode';
+
+  function loadTypeMode(key, allowed, fallback) {
+    try {
+      const val = localStorage.getItem(key);
+      return allowed.includes(val) ? val : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveTypeMode(key, val) {
+    try {
+      localStorage.setItem(key, val);
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
   }
 
   function createInitialState() {
@@ -69,7 +93,9 @@
       activePhone: 'customer',
       toolbarHidden: false,
       unreadCust: false,
-      unreadMerch: false
+      unreadMerch: false,
+      custTypeMode: loadTypeMode(CUST_TYPE_STORAGE_KEY, ['standard', 'large'], 'standard'),
+      merchTypeMode: loadTypeMode(MERCH_TYPE_STORAGE_KEY, ['large', 'easy'], 'large')
     };
   }
 
@@ -96,6 +122,10 @@
   const $badgeMerch = document.getElementById('badge-merch');
   const $btnModeDual = document.getElementById('btn-mode-dual');
   const $btnModeSingle = document.getElementById('btn-mode-single');
+  const $btnCustStd = document.getElementById('btn-cust-std');
+  const $btnCustLarge = document.getElementById('btn-cust-large');
+  const $btnMerchLarge = document.getElementById('btn-merch-large');
+  const $btnMerchEasy = document.getElementById('btn-merch-easy');
   const $mobileFab = document.getElementById('mobile-fab');
   const $mobileFabDot = document.getElementById('mobile-fab-dot');
   const $mobileSheet = document.getElementById('mobile-switch-sheet');
@@ -221,7 +251,7 @@
       <div style="display:flex;flex-direction:column;gap:5px;">
         ${groups.map(g => `
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span style="font-size:11px;font-weight:900;color:var(--text-secondary);">${g.label}：</span>
+            <span class="spec-group-label">${g.label}：</span>
             ${g.tags.map(t => `<span class="pill pill-brand">${t}</span>`).join('')}
           </div>
         `).join('')}
@@ -303,6 +333,11 @@
     `;
   }
 
+  function custTypeToggleHTML() {
+    const isLarge = state.custTypeMode === 'large';
+    return `<button class="type-toggle-btn ${isLarge ? 'active' : ''}" type="button" data-action="toggle-cust-type" aria-pressed="${isLarge}" title="切換顧客端字體大小">${isLarge ? '大字 ON' : '大字'}</button>`;
+  }
+
   function renderCustomerPhone() {
     const { totalQty, totalPrice, tQty, dQty, kQty } = getTotals();
     const snap = state.order046Snapshot;
@@ -316,21 +351,24 @@
       headerHTML = `
         <div class="cust-header">
           <span class="cust-header-title">脆皮臭豆腐 • 線上點餐</span>
-          <span class="pill pill-red">已打烊</span>
+          <div class="cust-header-right">
+            <span class="pill pill-red">已打烊</span>
+            ${custTypeToggleHTML()}
+          </div>
         </div>`;
       bodyHTML = `
         <div class="closed-hero-card">
-          <div style="font-size:20px;font-weight:900;color:var(--text-primary);">今日已打烊</div>
-          <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
+          <div class="t-hero-title">今日已打烊</div>
+          <div class="t-body-sub">
             感謝今日光臨！目前已停止線上接單與現場代點，明日 17:00 準時開鍋。
           </div>
           <span class="pill pill-red">停止接新單</span>
         </div>
 
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
-          <div style="font-size:13px;font-weight:900;">營業資訊</div>
-          <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;">• 營業時間：每日 17:00 – 23:30</div>
-          <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;">• 已下單之取餐憑證仍可正常查看與取餐</div>
+          <div class="t-card-title">營業資訊</div>
+          <div class="t-sub">• 營業時間：每日 17:00 – 23:30</div>
+          <div class="t-sub">• 已下單之取餐憑證仍可正常查看與取餐</div>
         </div>
       `;
       bottomHTML = `
@@ -343,11 +381,12 @@
       headerHTML = `
         <div class="cust-header">
           <span class="cust-header-title">脆皮臭豆腐 • 線上點餐</span>
+          <div class="cust-header-right">${custTypeToggleHTML()}</div>
         </div>`;
       bodyHTML = `
-        <div class="card-amber" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div class="card-amber" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <span class="pill pill-amber-solid">攤位狀態：接單中</span>
-          <span style="font-size:13px;font-weight:700;">前方等待 <strong style="font-size:18px;color:var(--amber);">${state.waitingCount}</strong> 組</span>
+          <span class="t-sub-primary">前方等待 <strong class="t-accent-num">${state.waitingCount}</strong> 組</span>
         </div>
 
         <div class="section-label">用餐型態選擇</div>
@@ -395,62 +434,16 @@
         <div class="cust-header">
           <button class="back-btn" type="button" data-action="back-step01">‹ 返回</button>
           <span class="cust-header-title">選擇餐點</span>
-          <span>${isSoldOut ? `<span class="pill pill-red">● ${soldOutCount} 項售罄</span>` : ''}</span>
+          <div class="cust-header-right">
+            ${isSoldOut ? `<span class="pill pill-red">● ${soldOutCount} 項售罄</span>` : ''}
+            ${custTypeToggleHTML()}
+          </div>
         </div>`;
 
-      const menuCardsHTML = MENU_ITEMS.map(item => {
-        const itemSoldOut = state.soldOut[item.key];
-        const isExp = item.hasCustom && state.expandedItem === item.key && !itemSoldOut;
-        const itemQty = qtyMap[item.key];
-        if (itemSoldOut) {
-          return `
-            <div class="menu-card locked">
-              <div class="menu-head">
-                <div class="menu-toggle-btn" style="cursor:not-allowed;">
-                  <div class="menu-name-row">
-                    <span class="menu-name" style="color:var(--text-secondary);">${item.name}</span>
-                  </div>
-                  <div class="menu-price">NT$ ${item.price}</div>
-                </div>
-                <span class="pill pill-red">已售罄</span>
-              </div>
-            </div>
-          `;
-        }
-        const headInfoHTML = item.hasCustom
-          ? `
-              <button class="menu-toggle-btn" type="button" data-action="toggle-item" data-item="${item.key}">
-                <div class="menu-name-row">
-                  <span class="menu-name">${item.name} ${isExp ? '▾' : '▸'}</span>
-                  ${item.badge ? `<span class="pill pill-amber">${item.badge}</span>` : ''}
-                </div>
-                <div class="menu-price">NT$ ${item.price}</div>
-              </button>`
-          : `
-              <div class="menu-toggle-btn" style="cursor:default;">
-                <div class="menu-name-row">
-                  <span class="menu-name">${item.name}</span>
-                  ${item.badge ? `<span class="pill pill-amber">${item.badge}</span>` : ''}
-                </div>
-                <div class="menu-price">NT$ ${item.price} • ${item.sub}</div>
-              </div>`;
-        return `
-          <div class="menu-card ${isExp ? 'expanded' : ''}">
-            <div class="menu-head">
-              ${headInfoHTML}
-              <div class="stepper">
-                <button class="step-btn" type="button" data-action="qty" data-item="${item.key}" data-delta="-1">−</button>
-                <span class="step-qty">${itemQty}</span>
-                <button class="step-btn plus" type="button" data-action="qty" data-item="${item.key}" data-delta="1">+</button>
-              </div>
-            </div>
-            ${isExp ? renderCustomOptions(item.key, item.hasFry, false) : ''}
-          </div>
-        `;
-      }).join('');
+      const menuCardsHTML = renderMenuCardsHTML(qtyMap, state.expandedItem, false);
 
       bodyHTML = `
-        ${isSoldOut ? `<div class="card" style="background:var(--red-bg);border-color:rgba(197,48,48,0.3);color:var(--red);font-size:12px;font-weight:700;padding:10px 12px;">${soldOutNames}已售罄${soldOutCount < 3 ? '，其餘品項仍可正常點餐' : ''}</div>` : ''}
+        ${isSoldOut ? `<div class="alert-banner alert-banner-red">${soldOutNames}已售罄${soldOutCount < 3 ? '，其餘品項仍可正常點餐' : ''}</div>` : ''}
         ${menuCardsHTML}
       `;
 
@@ -469,33 +462,36 @@
         <div class="cust-header">
           <button class="back-btn" type="button" data-action="back-step02">‹ 修改餐點</button>
           <span class="cust-header-title">確認付款</span>
-          <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">3 / 5</span>
+          <div class="cust-header-right">
+            <span class="t-meta">3 / 5</span>
+            ${custTypeToggleHTML()}
+          </div>
         </div>`;
       bodyHTML = `
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <span style="font-size:13px;font-weight:900;">訂單品項摘要（外帶自取）</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="t-card-title">訂單品項摘要（外帶自取）</span>
             <span class="summary-price">NT$ ${totalPrice}</span>
           </div>
-          <div style="font-size:12px;color:var(--text-secondary);line-height:1.45;">• ${formatOrderSummary()}</div>
+          <div class="t-sub">• ${formatOrderSummary()}</div>
         </div>
 
         <div class="section-label">選擇付款方式</div>
 
         <button class="${isLine ? 'card-green-border' : 'card'}" style="text-align:left;display:flex;flex-direction:column;gap:6px;" type="button" data-action="pick-linepay">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <span style="font-size:15px;font-weight:900;">LINE Pay 一鍵付款</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span class="t-option-title">LINE Pay 一鍵付款</span>
             <span class="pill pill-green">優先起鍋</span>
           </div>
-          <div style="font-size:12px;color:var(--text-secondary);line-height:1.45;">線上付款，立即排單現炸免等。</div>
+          <div class="t-sub">線上付款，立即排單現炸免等。</div>
         </button>
 
         <button class="${!isLine ? 'card-brand-border' : 'card'}" style="text-align:left;display:flex;flex-direction:column;gap:6px;" type="button" data-action="pick-cash">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <span style="font-size:15px;font-weight:900;">現場付現（臨櫃取號）</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span class="t-option-title">現場付現（臨櫃取號）</span>
             <span class="pill pill-amber">櫃檯審核</span>
           </div>
-          <div style="font-size:12px;color:var(--text-secondary);line-height:1.45;">取得單號後 10 分鐘內臨櫃付款才下鍋。</div>
+          <div class="t-sub">取得單號後 10 分鐘內臨櫃付款才下鍋。</div>
         </button>
       `;
       bottomHTML = isLine
@@ -513,23 +509,26 @@
       headerHTML = `
         <div class="cust-header">
           <span class="cust-header-title">待付款憑證</span>
-          <span class="pill pill-amber">保留 09:58</span>
+          <div class="cust-header-right">
+            <span class="pill pill-amber">保留 09:58</span>
+            ${custTypeToggleHTML()}
+          </div>
         </div>`;
       bodyHTML = `
         <div class="ticket-card">
-          <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">您的取餐號碼</span>
+          <span class="t-meta">您的取餐號碼</span>
           <div class="ticket-num">#046</div>
           <span class="pill pill-amber">待臨櫃付現（尚未下鍋）</span>
         </div>
 
         <div class="card-amber" style="display:flex;flex-direction:column;gap:4px;">
-          <div style="font-size:14px;font-weight:900;color:var(--amber);">請至櫃檯付現 NT$ ${snap ? snap.totalPrice : totalPrice}</div>
-          <div style="font-size:12px;color:var(--text-secondary);line-height:1.45;">10 分鐘內完成付款即下鍋現炸</div>
+          <div class="t-sub-amber" style="font-weight:900;">請至櫃檯付現 NT$ ${snap ? snap.totalPrice : totalPrice}</div>
+          <div class="t-sub">10 分鐘內完成付款即下鍋現炸</div>
         </div>
 
         <div class="barcode-box">
           <div class="barcode-bars"></div>
-          <span style="font-size:12px;font-weight:700;">收現條碼 • #046</span>
+          <span class="t-meta">收現條碼 • #046</span>
         </div>
       `;
       bottomHTML = `<div class="bottom-bar bottom-bar-empty" style="padding-top:8px;"><div class="home-indicator"></div></div>`;
@@ -537,30 +536,42 @@
       headerHTML = `
         <div class="cust-header">
           <span class="cust-header-title">取餐憑證</span>
-          <span class="pill pill-brand">● 製作中</span>
+          <div class="cust-header-right">
+            <span class="pill pill-brand">● 製作中</span>
+            ${custTypeToggleHTML()}
+          </div>
         </div>`;
       bodyHTML = `
         <div class="ticket-card">
-          <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">您的取餐號碼</span>
+          <span class="t-meta">您的取餐號碼</span>
           <div class="ticket-num">#046</div>
           <span class="pill pill-green">✓ 已付款・現炸製作中</span>
         </div>
 
         <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-          <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">製作進度</span>
+          <span class="t-meta">製作進度</span>
           <div class="progress-steps">
-            <div class="prog-step done">1. 備料排單 ✓</div>
-            <div class="prog-step active">2. 下鍋炸製 ●</div>
-            <div class="prog-step">3. 醬汁打包</div>
+            <div class="prog-step done">
+              <span class="prog-step-num">1. 備料排單</span>
+              <span class="prog-step-state">✓ 已完成</span>
+            </div>
+            <div class="prog-step active">
+              <span class="prog-step-num">2. 下鍋炸製</span>
+              <span class="prog-step-state">● 進行中</span>
+            </div>
+            <div class="prog-step">
+              <span class="prog-step-num">3. 醬汁打包</span>
+              <span class="prog-step-state">待處理</span>
+            </div>
           </div>
-          <div style="background:var(--green-bg);color:var(--green);border-radius:10px;padding:8px 10px;font-size:11px;font-weight:700;">
+          <div class="t-notice-bar">
             ${state.isGuest ? '請留意現場叫號或此畫面更新' : '起鍋時將自動震動通知取餐'}
           </div>
         </div>
 
         <div class="barcode-box">
           <div class="barcode-bars"></div>
-          <span style="font-size:12px;font-weight:700;">取餐掃描條碼 • #046</span>
+          <span class="t-meta">取餐掃描條碼 • #046</span>
         </div>
       `;
       bottomHTML = `<div class="bottom-bar bottom-bar-empty" style="padding-top:8px;"><div class="home-indicator"></div></div>`;
@@ -568,16 +579,19 @@
       headerHTML = `
         <div class="cust-header">
           <span class="cust-header-title">電子取餐憑證</span>
-          <span class="pill pill-green">● 已起鍋可取餐</span>
+          <div class="cust-header-right">
+            <span class="pill pill-green">● 已起鍋可取餐</span>
+            ${custTypeToggleHTML()}
+          </div>
         </div>`;
       bodyHTML = `
         <div class="card" style="background:var(--green-bg);border-color:var(--green);text-align:center;display:flex;flex-direction:column;gap:4px;">
-          <div style="font-size:18px;font-weight:900;color:var(--green);">餐點好了！</div>
-          <div style="font-size:12px;font-weight:700;color:var(--text-primary);">請至櫃檯出示條碼領餐</div>
+          <div class="t-ready-title">餐點好了！</div>
+          <div class="t-sub-primary">請至櫃檯出示條碼領餐</div>
         </div>
 
         <div class="ticket-card" style="border-color:var(--green);">
-          <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">取餐號碼</span>
+          <span class="t-meta">取餐號碼</span>
           <div class="ticket-num" style="color:var(--green);">#046</div>
           <div class="barcode-bars" style="margin-top:4px;"></div>
         </div>
@@ -587,19 +601,22 @@
       headerHTML = `
         <div class="cust-header">
           <span class="cust-header-title">訂單已完成</span>
-          <span class="pill pill-green">✓ 已核銷</span>
+          <div class="cust-header-right">
+            <span class="pill pill-green">✓ 已核銷</span>
+            ${custTypeToggleHTML()}
+          </div>
         </div>`;
       bodyHTML = `
         <div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 16px;">
           <div style="width:60px;height:60px;border-radius:50%;background:var(--green);color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;">✓</div>
-          <div style="font-size:20px;font-weight:900;">已完成領餐！</div>
-          <div style="font-size:13px;color:var(--text-secondary);line-height:1.5;">單號 #046 已核銷交付，祝您享用！</div>
+          <div class="t-hero-title">已完成領餐！</div>
+          <div class="t-body-sub">單號 #046 已核銷交付，祝您享用！</div>
         </div>
 
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
-          <div style="font-size:13px;font-weight:900;">本次訂單</div>
-          <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;">${snap ? snap.summary : formatOrderSummary()}</div>
-          <div style="font-size:11px;font-weight:700;color:var(--green);">✓ 18:42 已完成取餐</div>
+          <div class="t-card-title">本次訂單</div>
+          <div class="t-sub">${snap ? snap.summary : formatOrderSummary()}</div>
+          <div class="t-meta-green">✓ 18:42 已完成取餐</div>
         </div>
       `;
       bottomHTML = `
@@ -625,6 +642,65 @@
     $capCust.textContent = step;
   }
 
+  function renderMenuCardsHTML(qtyMap, expandedItem, isPos = false) {
+    const toggleAction = isPos ? 'pos-toggle-item' : 'toggle-item';
+    const qtyAction = isPos ? 'pos-qty' : 'qty';
+    return MENU_ITEMS.map(item => {
+      const itemSoldOut = state.soldOut[item.key];
+      const isExp = item.hasCustom && expandedItem === item.key && !itemSoldOut;
+      const itemQty = qtyMap[item.key];
+      if (itemSoldOut) {
+        return `
+          <div class="menu-card locked">
+            <div class="menu-head">
+              <div class="menu-head-top">
+                <div class="menu-name-row">
+                  <span class="menu-name" style="color:var(--text-secondary);">${item.name}</span>
+                </div>
+                <span class="pill pill-red">已售罄</span>
+              </div>
+              <div class="menu-head-bottom">
+                <div class="menu-price">NT$ ${item.price}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      const headTopHTML = item.hasCustom
+        ? `
+            <button class="menu-head-top menu-head-toggle" type="button" data-action="${toggleAction}" data-item="${item.key}">
+              <div class="menu-name-row">
+                <span class="menu-name">${item.name}</span>
+                ${item.badge ? `<span class="pill pill-amber">${item.badge}</span>` : ''}
+              </div>
+              <span class="menu-chevron" aria-hidden="true">${isExp ? '▾' : '▸'}</span>
+            </button>`
+        : `
+            <div class="menu-head-top">
+              <div class="menu-name-row">
+                <span class="menu-name">${item.name}</span>
+                ${item.badge ? `<span class="pill pill-amber">${item.badge}</span>` : ''}
+              </div>
+            </div>`;
+      return `
+        <div class="menu-card ${isExp ? 'expanded' : ''}">
+          <div class="menu-head">
+            ${headTopHTML}
+            <div class="menu-head-bottom">
+              <div class="menu-price">NT$ ${item.price}${!item.hasCustom && item.sub ? ` • ${item.sub}` : ''}</div>
+              <div class="stepper">
+                <button class="step-btn" type="button" data-action="${qtyAction}" data-item="${item.key}" data-delta="-1">−</button>
+                <span class="step-qty">${itemQty}</span>
+                <button class="step-btn plus" type="button" data-action="${qtyAction}" data-item="${item.key}" data-delta="1">+</button>
+              </div>
+            </div>
+          </div>
+          ${isExp ? renderCustomOptions(item.key, item.hasFry, isPos) : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderCustomOptions(itemKey, hasFry, isPos = false) {
     const s = isPos ? state.posSpecs[itemKey] : state.specs[itemKey];
     if (!s) return '';
@@ -634,19 +710,24 @@
         ${hasFry ? `
           <div>
             <div class="opt-group-label">炸度</div>
-            <div class="chip-row">
-              ${FRY_OPTIONS.map(opt => `<button class="chip ${s.fry === opt ? 'selected' : ''}" type="button" data-action="${action}" data-item="${itemKey}" data-key="fry" data-val="${opt}">${opt}</button>`).join('')}
+            <div class="chip-row chip-grid-2">
+              ${FRY_OPTION_META.map(opt => `
+                <button class="chip chip-stacked ${s.fry === opt.val ? 'selected' : ''}" type="button" data-action="${action}" data-item="${itemKey}" data-key="fry" data-val="${opt.val}">
+                  <span class="chip-title">${opt.title}</span>
+                  <span class="chip-sub">${opt.sub}</span>
+                </button>
+              `).join('')}
             </div>
           </div>` : ''}
         <div>
           <div class="opt-group-label">辣度</div>
-          <div class="chip-row">
+          <div class="chip-row chip-grid-5">
             ${SPICE_OPTIONS.map(opt => `<button class="chip ${s.spice === opt ? 'selected' : ''}" type="button" data-action="${action}" data-item="${itemKey}" data-key="spice" data-val="${opt}">${opt}</button>`).join('')}
           </div>
         </div>
         <div>
           <div class="opt-group-label">蒜泥</div>
-          <div class="chip-row">
+          <div class="chip-row chip-grid-3">
             ${GARLIC_OPTIONS.map(opt => `<button class="chip ${s.garlic === opt ? 'selected' : ''}" type="button" data-action="${action}" data-item="${itemKey}" data-key="garlic" data-val="${opt}">${opt}</button>`).join('')}
           </div>
         </div>
@@ -709,16 +790,16 @@
 
         ${isCash046 ? `
           <div class="card-brand-border" style="display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:18px;font-weight:900;">#046</span>
+                <span class="t-order-no">#046</span>
                 <span class="pill pill-amber-solid">新單・待付現</span>
               </div>
-              <span style="font-size:12px;font-weight:700;color:var(--amber);">剩餘 09:58</span>
+              <span class="t-meta-amber">剩餘 09:58</span>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span style="font-size:13px;font-weight:700;">${compactItems}</span>
-              <span style="font-size:15px;font-weight:900;color:var(--amber);white-space:nowrap;flex-shrink:0;">NT$ ${orderPrice}</span>
+              <span class="t-item-line">${compactItems}</span>
+              <span class="t-price-lg">NT$ ${orderPrice}</span>
             </div>
             ${renderSpecGroupsHTML(orderSpecGroups)}
             <div class="btn-row">
@@ -728,24 +809,24 @@
           </div>
         ` : `
           <div class="card-subtle" style="text-align:center;">
-            <div style="font-size:13px;font-weight:900;">目前無待收現訂單</div>
+            <div class="t-card-title">目前無待收現訂單</div>
           </div>
         `}
 
         <div class="card" style="display:flex;flex-direction:column;gap:8px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:6px;">
-              <span style="font-size:16px;font-weight:900;">#047</span>
+              <span class="t-order-no-sm">#047</span>
               <span class="pill pill-green">✓ LINE Pay 已付</span>
             </div>
-            <span style="font-size:14px;font-weight:900;">NT$ 140</span>
+            <span class="t-price-md">NT$ 140</span>
           </div>
           ${isCash046 ? `
-            <div style="font-size:12px;color:var(--text-secondary);">招牌現炸脆皮臭豆腐 × 1、泡菜豆包 × 1（酥一點 / 微辣 / 素食不加） • 已入鍋</div>
+            <div class="t-sub">招牌現炸脆皮臭豆腐 × 1、泡菜豆包 × 1（酥一點 / 微辣 / 素食不加） • 已入鍋</div>
           ` : `
             <div style="background:var(--brand-soft);border-radius:10px;padding:8px 10px;">
-              <div style="font-size:12px;font-weight:700;">招牌現炸脆皮臭豆腐 × 1 • 泡菜豆包 × 1</div>
-              <div style="font-size:11px;color:var(--text-secondary);">酥一點 • 微辣 • 素食不加蒜</div>
+              <div class="t-sub-primary">招牌現炸脆皮臭豆腐 × 1 • 泡菜豆包 × 1</div>
+              <div class="t-meta">酥一點 • 微辣 • 素食不加蒜</div>
             </div>
             <div style="display:flex;justify-content:flex-end;">
               <span class="pill pill-brand">已入鍋</span>
@@ -758,42 +839,42 @@
       bodyHTML = `
         ${is046Frying ? `
           <div class="card-brand-border" style="display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:18px;font-weight:900;">#046</span>
+                <span class="t-order-no">#046</span>
                 <span class="pill pill-amber">剛入鍋・已付款</span>
               </div>
-              <span style="font-size:18px;font-weight:900;color:var(--amber);">03:45</span>
+              <span class="t-timer-num">03:45</span>
             </div>
             ${renderSpecGroupsHTML(orderSpecGroups)}
-            <div style="font-size:13px;font-weight:700;">${compactItems}</div>
+            <div class="t-item-line">${compactItems}</div>
             <button class="cta-btn cta-btn-green" type="button" data-action="merch-fryer-done">✓ 起鍋完成（推播叫號）</button>
           </div>
         ` : `
           <div class="card-subtle" style="text-align:center;display:flex;flex-direction:column;gap:4px;">
-            <div style="font-size:13px;font-weight:900;">目前無進行中主線訂單</div>
-            <div style="font-size:11px;color:var(--text-secondary);">待顧客完成付款或櫃檯確認收現後自動排入油鍋</div>
+            <div class="t-card-title">目前無進行中主線訂單</div>
+            <div class="t-meta">待顧客完成付款或櫃檯確認收現後自動排入油鍋</div>
           </div>
         `}
 
         <div class="section-label">待炸佇列（${1 + state.posQueue.length} 單）</div>
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:13px;font-weight:900;">#047 • 排隊第 1 位</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="t-card-title">#047 • 排隊第 1 位</span>
             <span class="pill pill-green">LINE Pay 已付</span>
           </div>
-          <div style="font-size:12px;color:var(--text-secondary);">招牌現炸脆皮臭豆腐 × 1、泡菜豆包 × 1（酥一點 / 微辣 / 素食不加）</div>
+          <div class="t-sub">招牌現炸脆皮臭豆腐 × 1、泡菜豆包 × 1（酥一點 / 微辣 / 素食不加）</div>
         </div>
         ${state.posQueue.map((order, idx) => `
           <div class="card" style="display:flex;flex-direction:column;gap:6px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:13px;font-weight:900;">${order.orderNo} • 排隊第 ${idx + 2} 位</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="t-card-title">${order.orderNo} • 排隊第 ${idx + 2} 位</span>
                 <span class="pill pill-amber">現場代點</span>
               </div>
               <span class="pill ${order.paymentMethod === 'LINEPay' ? 'pill-green' : 'pill-brand'}">${order.paymentMethod === 'LINEPay' ? 'LINE Pay 已付' : '現金已收'}</span>
             </div>
-            <div style="font-size:12px;color:var(--text-secondary);">${order.summary} • NT$ ${order.totalPrice}</div>
+            <div class="t-sub">${order.summary} • NT$ ${order.totalPrice}</div>
           </div>
         `).join('')}
       `;
@@ -803,9 +884,9 @@
         .map(g => (orderSpecGroups.length > 1 && g.label ? `${g.label}（${g.tags.join(' / ')}）` : g.tags.join(' • ')))
         .join('；');
       bodyHTML = `
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:13px;font-weight:900;">出餐台 A / 叫號廣播</span>
-          <div style="display:flex;gap:6px;">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="t-card-title">出餐台 A / 叫號廣播</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <span class="pill pill-green">● 待取 ${is046Ready ? 2 : 1} 組</span>
             <span class="pill pill-brand">保溫燈正常</span>
           </div>
@@ -813,54 +894,54 @@
 
         ${is046Ready ? `
           <div class="card-green-border" style="display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:18px;font-weight:900;">#046</span>
+                <span class="t-order-no">#046</span>
                 <span class="pill pill-amber">已出餐 00:15</span>
               </div>
               <span class="pill pill-green">${state.isGuest ? '訪客取餐' : 'LINE 會員'}</span>
             </div>
-            <div style="font-size:13px;font-weight:700;">${compactItems}</div>
-            <div style="font-size:12px;color:var(--text-secondary);">${pickupSpecText}（外帶自取）</div>
+            <div class="t-item-line">${compactItems}</div>
+            <div class="t-sub">${pickupSpecText}（外帶自取）</div>
             <div class="btn-row">
               <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="merch-recall">重新叫號</button>
-              <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="merch-push">LINE 推播通知</button>
+              <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="merch-push">LINE 推播</button>
             </div>
             <button class="cta-btn cta-btn-green" type="button" data-action="merch-verify-pickup">✓ 完成核銷交餐</button>
           </div>
         ` : `
           <div class="card-subtle" style="text-align:center;">
-            <div style="font-size:13px;font-weight:900;">目前無已起鍋主線訂單</div>
+            <div class="t-card-title">目前無已起鍋主線訂單</div>
           </div>
         `}
 
         <div class="section-label">待領餐清單</div>
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:13px;font-weight:900;">#043 • 訪客（無推播）</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="t-card-title">#043 • 訪客（無推播）</span>
             <span class="pill pill-red">久候 08:30</span>
           </div>
-          <div style="font-size:12px;color:var(--text-secondary);">泡菜豆包 × 1（正常炸 / 不辣 / 素食不加） • NT$ 60</div>
+          <div class="t-sub">泡菜豆包 × 1（正常炸 / 不辣 / 素食不加） • NT$ 60</div>
         </div>
       `;
     } else if (tab === 'Tab3PickupDone') {
       bodyHTML = `
         <div class="card" style="background:var(--green-bg);border-color:var(--green);">
-          <div style="font-size:15px;font-weight:900;color:var(--green);">✓ #046 已核銷交餐</div>
+          <div class="t-sub-green" style="font-weight:900;">✓ #046 已核銷交餐</div>
         </div>
 
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:13px;font-weight:900;">出餐台 A / 叫號廣播</span>
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="t-card-title">出餐台 A / 叫號廣播</span>
           <span class="pill pill-brand">● 待取 1 組 • 保溫正常</span>
         </div>
 
         <div class="section-label">待領餐清單</div>
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:13px;font-weight:900;">#043 • 訪客（無推播）</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="t-card-title">#043 • 訪客（無推播）</span>
             <span class="pill pill-red">久候 08:30</span>
           </div>
-          <div style="font-size:12px;color:var(--text-secondary);">泡菜豆包 × 1（正常炸 / 不辣 / 素食不加） • NT$ 60</div>
+          <div class="t-sub">泡菜豆包 × 1（正常炸 / 不辣 / 素食不加） • NT$ 60</div>
         </div>
       `;
     } else if (tab === 'Tab4FastPOS' || tab === 'Tab4SoldOut') {
@@ -872,56 +953,7 @@
       const soldOutNames = MENU_ITEMS.filter(m => state.soldOut[m.key]).map(m => m.shortName).join('、');
       const isLinePay = state.posPaymentMethod === 'LINEPay';
 
-      const posCardsHTML = MENU_ITEMS.map(item => {
-        const itemSoldOut = state.soldOut[item.key];
-        const isExp = item.hasCustom && state.posExpandedItem === item.key && !itemSoldOut;
-        const itemQty = posQtyMap[item.key];
-        if (itemSoldOut) {
-          return `
-            <div class="menu-card locked">
-              <div class="menu-head">
-                <div class="menu-toggle-btn" style="cursor:not-allowed;">
-                  <div class="menu-name-row">
-                    <span class="menu-name" style="color:var(--text-secondary);">${item.name}</span>
-                  </div>
-                  <div class="menu-price">NT$ ${item.price}</div>
-                </div>
-                <span class="pill pill-red">已售罄</span>
-              </div>
-            </div>
-          `;
-        }
-        const headInfoHTML = item.hasCustom
-          ? `
-              <button class="menu-toggle-btn" type="button" data-action="pos-toggle-item" data-item="${item.key}">
-                <div class="menu-name-row">
-                  <span class="menu-name">${item.name} ${isExp ? '▾' : '▸'}</span>
-                  ${item.badge ? `<span class="pill pill-amber">${item.badge}</span>` : ''}
-                </div>
-                <div class="menu-price">NT$ ${item.price}</div>
-              </button>`
-          : `
-              <div class="menu-toggle-btn" style="cursor:default;">
-                <div class="menu-name-row">
-                  <span class="menu-name">${item.name}</span>
-                  ${item.badge ? `<span class="pill pill-amber">${item.badge}</span>` : ''}
-                </div>
-                <div class="menu-price">NT$ ${item.price} • ${item.sub}</div>
-              </div>`;
-        return `
-          <div class="menu-card ${isExp ? 'expanded' : ''}">
-            <div class="menu-head">
-              ${headInfoHTML}
-              <div class="stepper">
-                <button class="step-btn" type="button" data-action="pos-qty" data-item="${item.key}" data-delta="-1">−</button>
-                <span class="step-qty">${itemQty}</span>
-                <button class="step-btn plus" type="button" data-action="pos-qty" data-item="${item.key}" data-delta="1">+</button>
-              </div>
-            </div>
-            ${isExp ? renderCustomOptions(item.key, item.hasFry, true) : ''}
-          </div>
-        `;
-      }).join('');
+      const posCardsHTML = renderMenuCardsHTML(posQtyMap, state.posExpandedItem, true);
 
       let ctaText = '';
       if (isStoreStopped) {
@@ -931,28 +963,28 @@
       } else if (posTotals.totalQty === 0) {
         ctaText = '請先選擇至少 1 份餐點';
       } else if (isLinePay) {
-        ctaText = `確認 LINE Pay 已付並派號 (${orderNoStr}) • NT$ ${posTotals.totalPrice}`;
+        ctaText = `LINE Pay 派號 (${orderNoStr}) • $${posTotals.totalPrice}`;
       } else {
-        ctaText = `確認收現並派號 (${orderNoStr}) • NT$ ${posTotals.totalPrice}`;
+        ctaText = `收現派號 (${orderNoStr}) • $${posTotals.totalPrice}`;
       }
 
       bodyHTML = `
-        ${isStoreStopped ? `<div class="card" style="background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber);font-size:12px;font-weight:700;padding:8px 12px;">${state.storeStatus === 'closing' ? '收尾中' : '已打烊'}・已停止接新單</div>` : ''}
-        ${isSoldOut && !isStoreStopped ? `<div class="card" style="background:var(--red-bg);border-color:rgba(197,48,48,0.35);color:var(--red);font-size:12px;font-weight:700;padding:8px 12px;">已停售：${soldOutNames}（已同步顧客端）</div>` : ''}
+        ${isStoreStopped ? `<div class="alert-banner alert-banner-amber">${state.storeStatus === 'closing' ? '收尾中' : '已打烊'}・已停止接新單</div>` : ''}
+        ${isSoldOut && !isStoreStopped ? `<div class="alert-banner alert-banner-red">已停售：${soldOutNames}（已同步顧客端）</div>` : ''}
 
         <div class="card pos-header-bar">
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="pill pill-amber">現場散客代點</span>
-            <span style="font-size:15px;font-weight:900;">${orderNoStr}</span>
+            <span class="t-order-no-sm">${orderNoStr}</span>
           </div>
-          <div style="font-size:12px;color:var(--text-secondary);">合計 ${posTotals.totalQty} 份 • <strong style="font-size:15px;color:var(--amber);">NT$ ${posTotals.totalPrice}</strong></div>
+          <div class="t-sub">合計 ${posTotals.totalQty} 份 • <strong class="t-price-lg">NT$ ${posTotals.totalPrice}</strong></div>
         </div>
 
         ${posCardsHTML}
 
         <div class="card pos-checkout-card">
           <div class="pos-pay-row">
-            <span style="font-size:12px;font-weight:900;color:var(--text-secondary);white-space:nowrap;">收款方式</span>
+            <span class="t-meta" style="white-space:nowrap;">收款方式</span>
             <div class="segmented">
               <button class="seg-btn ${!isLinePay ? 'active' : ''}" type="button" data-action="pos-pay-method" data-val="Cash">現金</button>
               <button class="seg-btn ${isLinePay ? 'active' : ''}" type="button" data-action="pos-pay-method" data-val="LINEPay">LINE Pay</button>
@@ -1008,7 +1040,7 @@
         `;
       } else if (state.storeStatus === 'closing') {
         closeSectionHTML = `
-          <div class="card-amber" style="font-size:12px;font-weight:700;color:var(--amber);line-height:1.45;">
+          <div class="card-amber t-sub-amber">
             收尾中：尚有 #046 未完成，交餐後自動結算。
           </div>
           <div class="btn-row">
@@ -1034,6 +1066,13 @@
             ${statusPill}
           </div>
 
+          <div class="section-label" style="margin-bottom:-4px;">字級與操作模式</div>
+          <div class="segmented" role="group" aria-label="店家字級與操作模式">
+            <button class="seg-btn ${state.merchTypeMode === 'large' ? 'active' : ''}" type="button" data-action="set-merch-type" data-val="large">預設大字</button>
+            <button class="seg-btn ${state.merchTypeMode === 'easy' ? 'active' : ''}" type="button" data-action="set-merch-type" data-val="easy">易讀易操作</button>
+          </div>
+          <div class="mode-card-desc">「易讀易操作」會放大操作按鈕文字與點擊熱區，適合忙碌尖峰時段快速點擊。</div>
+
           <div class="section-label" style="margin-bottom:-4px;">品項停售</div>
           <div class="control-list">
             ${MENU_ITEMS.map(item => {
@@ -1053,7 +1092,7 @@
               `;
             }).join('')}
           </div>
-          ${allOut && state.storeStatus === 'open' ? `<div style="font-size:11px;font-weight:700;color:var(--amber);">全品項已售罄，建議直接點下方一鍵打烊</div>` : ''}
+          ${allOut && state.storeStatus === 'open' ? `<div class="t-meta-amber">全品項已售罄，建議直接點下方一鍵打烊</div>` : ''}
 
           <div class="section-label" style="margin-top:2px;margin-bottom:-4px;">營業與打烊控管</div>
           ${closeSectionHTML}
@@ -1068,12 +1107,12 @@
           <div class="sheet-title">確認要立即打烊嗎？</div>
           <div class="sheet-desc">將立即停止顧客點餐與現場代點。</div>
           ${hasActive
-            ? `<div class="card-amber" style="font-size:12px;font-weight:700;color:var(--amber);line-height:1.5;">尚有 #046 進行中，完成交餐後將自動彈出今日結算。</div>`
-            : `<div class="card" style="background:var(--green-bg);border-color:var(--green);font-size:12px;font-weight:700;color:var(--green);line-height:1.5;">✓ 目前無進行中訂單，確認後將顯示今日結算。</div>`
+            ? `<div class="card-amber t-sub-amber">尚有 #046 進行中，完成交餐後將自動彈出今日結算。</div>`
+            : `<div class="card t-sub-green" style="background:var(--green-bg);border-color:var(--green);">✓ 目前無進行中訂單，確認後將顯示今日結算。</div>`
           }
           <div class="btn-row">
-            <button class="btn-sm btn-sm-outline" style="flex:1;min-height:46px;" type="button" data-action="cancel-close-confirm">取消</button>
-            <button class="cta-btn cta-btn-red" style="flex:1.4;min-height:46px;" type="button" data-action="confirm-close-store">確認打烊</button>
+            <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="cancel-close-confirm">取消</button>
+            <button class="cta-btn cta-btn-red" style="flex:1.4;" type="button" data-action="confirm-close-store">確認打烊</button>
           </div>
         </div>
       </div>`;
@@ -1090,29 +1129,29 @@
           </div>
 
           <div class="settlement-hero">
-            <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">今日實收總額</div>
+            <div class="t-meta">今日實收總額</div>
             <div class="settlement-hero-amount">NT$ ${stats.totalAmount.toLocaleString()}</div>
-            <div style="font-size:12px;font-weight:700;color:var(--green);">共成交 ${stats.totalCount} 筆訂單</div>
+            <div class="t-meta-green">共成交 ${stats.totalCount} 筆訂單</div>
           </div>
 
           <div class="settlement-grid">
             <div class="settlement-stat-card">
-              <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">現金實收</div>
+              <div class="t-meta">現金實收</div>
               <div class="settlement-stat-val">NT$ ${stats.cashAmount.toLocaleString()}</div>
-              <div style="font-size:11px;font-weight:700;color:var(--text-secondary);">${stats.cashCount} 筆</div>
+              <div class="t-meta">${stats.cashCount} 筆</div>
             </div>
             <div class="settlement-stat-card">
-              <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">LINE Pay</div>
+              <div class="t-meta">LINE Pay</div>
               <div class="settlement-stat-val" style="color:var(--green);">NT$ ${stats.linePayAmount.toLocaleString()}</div>
-              <div style="font-size:11px;font-weight:700;color:var(--text-secondary);">${stats.linePayCount} 筆</div>
+              <div class="t-meta">${stats.linePayCount} 筆</div>
             </div>
           </div>
 
-          ${state.custStep === 'Step04Cash' ? `<div style="font-size:11px;font-weight:700;color:var(--amber);text-align:center;">※ #046 尚未收現，未計入實收總額</div>` : ''}
+          ${state.custStep === 'Step04Cash' ? `<div class="t-meta-amber" style="text-align:center;">※ #046 尚未收現，未計入實收總額</div>` : ''}
 
           <div class="btn-row">
-            <button class="btn-sm btn-sm-outline" style="flex:1;min-height:46px;" type="button" data-action="reopen-store">恢復營業</button>
-            <button class="cta-btn" style="flex:1.4;min-height:46px;" type="button" data-action="close-merch-overlay-only">完成收攤</button>
+            <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="reopen-store">恢復營業</button>
+            <button class="cta-btn" style="flex:1.4;" type="button" data-action="close-merch-overlay-only">完成收攤</button>
           </div>
         </div>
       </div>`;
@@ -1178,6 +1217,13 @@
     $btnModeDual.classList.toggle('active', state.viewMode === 'dual');
     $btnModeSingle.classList.toggle('active', state.viewMode === 'single');
 
+    $custPhone.dataset.typeMode = state.custTypeMode;
+    $merchPhone.dataset.typeMode = state.merchTypeMode;
+    $btnCustStd.classList.toggle('active', state.custTypeMode === 'standard');
+    $btnCustLarge.classList.toggle('active', state.custTypeMode === 'large');
+    $btnMerchLarge.classList.toggle('active', state.merchTypeMode === 'large');
+    $btnMerchEasy.classList.toggle('active', state.merchTypeMode === 'easy');
+
     $toolbar.classList.toggle('hidden', state.toolbarHidden);
     $btnShowTb.classList.toggle('hidden', !state.toolbarHidden);
     $stageWrap.classList.toggle('toolbar-hidden', state.toolbarHidden);
@@ -1225,7 +1271,10 @@
     if (!btn) return;
     const act = btn.dataset.action;
 
-    if (act === 'seg-dinein') {
+    if (act === 'toggle-cust-type') {
+      state.custTypeMode = state.custTypeMode === 'standard' ? 'large' : 'standard';
+      saveTypeMode(CUST_TYPE_STORAGE_KEY, state.custTypeMode);
+    } else if (act === 'seg-dinein') {
       state.custOverlay = 'dinein';
     } else if (act === 'close-cust-overlay') {
       state.custOverlay = null;
@@ -1295,7 +1344,13 @@
       } else {
         clearTimeout(snackbarTimer);
         snackbarTimer = null;
-        const keepView = { viewMode: state.viewMode, activePhone: state.activePhone, toolbarHidden: state.toolbarHidden };
+        const keepView = {
+          viewMode: state.viewMode,
+          activePhone: state.activePhone,
+          toolbarHidden: state.toolbarHidden,
+          custTypeMode: state.custTypeMode,
+          merchTypeMode: state.merchTypeMode
+        };
         state = Object.assign(createInitialState(), keepView);
         flashPhone('merchant');
       }
@@ -1314,7 +1369,13 @@
     if (!btn) return;
     const act = btn.dataset.action;
 
-    if (act === 'tab-audit') {
+    if (act === 'set-merch-type') {
+      const mode = btn.dataset.val;
+      if (mode === 'large' || mode === 'easy') {
+        state.merchTypeMode = mode;
+        saveTypeMode(MERCH_TYPE_STORAGE_KEY, mode);
+      }
+    } else if (act === 'tab-audit') {
       clearMerchSnackbar();
       state.merchTab = state.custStep === 'Step04Cash' ? 'Tab1Cash046' : 'Tab1Idle';
     } else if (act === 'tab-fryer') {
@@ -1490,6 +1551,10 @@
   });
 
   // Toolbar & Switcher Events
+  $btnCustStd.addEventListener('click', () => { state.custTypeMode = 'standard'; saveTypeMode(CUST_TYPE_STORAGE_KEY, 'standard'); render(); });
+  $btnCustLarge.addEventListener('click', () => { state.custTypeMode = 'large'; saveTypeMode(CUST_TYPE_STORAGE_KEY, 'large'); render(); });
+  $btnMerchLarge.addEventListener('click', () => { state.merchTypeMode = 'large'; saveTypeMode(MERCH_TYPE_STORAGE_KEY, 'large'); render(); });
+  $btnMerchEasy.addEventListener('click', () => { state.merchTypeMode = 'easy'; saveTypeMode(MERCH_TYPE_STORAGE_KEY, 'easy'); render(); });
   $btnModeDual.addEventListener('click', () => { userPickedViewMode = true; state.viewMode = 'dual'; render(); });
   $btnModeSingle.addEventListener('click', () => { userPickedViewMode = true; state.viewMode = 'single'; render(); });
   $switchCust.addEventListener('click', () => { state.activePhone = 'customer'; state.unreadCust = false; render(); });
@@ -1497,7 +1562,13 @@
   document.getElementById('btn-reset').addEventListener('click', () => {
     clearTimeout(snackbarTimer);
     snackbarTimer = null;
-    const keepView = { viewMode: state.viewMode, activePhone: state.activePhone, toolbarHidden: state.toolbarHidden };
+    const keepView = {
+      viewMode: state.viewMode,
+      activePhone: state.activePhone,
+      toolbarHidden: state.toolbarHidden,
+      custTypeMode: state.custTypeMode,
+      merchTypeMode: state.merchTypeMode
+    };
     state = Object.assign(createInitialState(), keepView);
     render();
   });
@@ -1525,7 +1596,13 @@
   $msReset.addEventListener('click', () => {
     clearTimeout(snackbarTimer);
     snackbarTimer = null;
-    const keepView = { viewMode: state.viewMode, activePhone: state.activePhone, toolbarHidden: state.toolbarHidden };
+    const keepView = {
+      viewMode: state.viewMode,
+      activePhone: state.activePhone,
+      toolbarHidden: state.toolbarHidden,
+      custTypeMode: state.custTypeMode,
+      merchTypeMode: state.merchTypeMode
+    };
     state = Object.assign(createInitialState(), keepView);
     $mobileSheet.classList.add('hidden');
     render();
