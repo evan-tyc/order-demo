@@ -905,8 +905,7 @@ button {
 }
 
 .menu-head-toggle {
-  min-height: 32px;
-  padding: 2px 0;
+  cursor: pointer;
 }
 
 .menu-chevron {
@@ -1944,13 +1943,35 @@ button {
 }
 
 .pos-compact .pos-header-bar {
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: 2px 4px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
   gap: 8px;
+  min-height: 30px;
+}
+
+.pos-compact .pos-order-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.pos-compact .pos-clear-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-warm);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.2;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pos-compact .pos-clear-btn:hover {
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 .pos-compact .pos-checkout-card {

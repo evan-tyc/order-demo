@@ -666,25 +666,20 @@
           </div>
         `;
       }
-      const headTopHTML = item.hasCustom
-        ? `
-            <button class="menu-head-top menu-head-toggle" type="button" data-action="${toggleAction}" data-item="${item.key}">
-              <div class="menu-name-row">
-                <span class="menu-name">${item.name}</span>
-                ${item.badge ? `<span class="pill pill-amber">${item.badge}</span>` : ''}
-              </div>
-              <span class="menu-chevron" aria-hidden="true">${isExp ? '▾' : '▸'}</span>
-            </button>`
-        : `
-            <div class="menu-head-top">
-              <div class="menu-name-row">
-                <span class="menu-name">${item.name}</span>
-                ${item.badge ? `<span class="pill pill-amber">${item.badge}</span>` : ''}
-              </div>
-            </div>`;
+      const headTopHTML = `
+        <div class="menu-head-top">
+          <div class="menu-name-row">
+            <span class="menu-name">${item.name}</span>
+            ${item.badge ? `<span class="pill pill-amber">${item.badge}</span>` : ''}
+          </div>
+          ${item.hasCustom ? `<span class="menu-chevron" aria-hidden="true">${isExp ? '▾' : '▸'}</span>` : ''}
+        </div>`;
+      const headToggleAttrs = item.hasCustom
+        ? ` data-action="${toggleAction}" data-item="${item.key}"`
+        : '';
       return `
         <div class="menu-card ${isExp ? 'expanded' : ''}">
-          <div class="menu-head">
+          <div class="menu-head${item.hasCustom ? ' menu-head-toggle' : ''}"${headToggleAttrs}>
             ${headTopHTML}
             <div class="menu-head-bottom">
               <div class="menu-price">NT$ ${item.price}${!item.hasCustom && item.sub ? ` • ${item.sub}` : ''}</div>
@@ -963,21 +958,21 @@
       } else if (posTotals.totalQty === 0) {
         ctaText = '請先選擇至少 1 份餐點';
       } else if (isLinePay) {
-        ctaText = `LINE Pay 派號 (${orderNoStr}) • $${posTotals.totalPrice}`;
+        ctaText = `LINE Pay 派號 • ${posTotals.totalQty} 份 $${posTotals.totalPrice}`;
       } else {
-        ctaText = `收現派號 (${orderNoStr}) • $${posTotals.totalPrice}`;
+        ctaText = `收現派號 • ${posTotals.totalQty} 份 $${posTotals.totalPrice}`;
       }
 
       bodyHTML = `
         ${isStoreStopped ? `<div class="alert-banner alert-banner-amber">${state.storeStatus === 'closing' ? '收尾中' : '已打烊'}・已停止接新單</div>` : ''}
         ${isSoldOut && !isStoreStopped ? `<div class="alert-banner alert-banner-red">已停售：${soldOutNames}（已同步顧客端）</div>` : ''}
 
-        <div class="card pos-header-bar">
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="pill pill-amber">現場散客代點</span>
+        <div class="pos-header-bar">
+          <div class="pos-order-meta">
+            <span class="t-meta">待派單號</span>
             <span class="t-order-no-sm">${orderNoStr}</span>
           </div>
-          <div class="t-sub">合計 ${posTotals.totalQty} 份 • <strong class="t-price-lg">NT$ ${posTotals.totalPrice}</strong></div>
+          ${posTotals.totalQty > 0 ? `<button class="pos-clear-btn" type="button" data-action="pos-clear">清空</button>` : ''}
         </div>
 
         ${posCardsHTML}
@@ -1291,6 +1286,7 @@
     } else if (act === 'back-step02') {
       state.custStep = getSoldOutCount() > 0 ? 'Step02SoldOut' : 'Step02';
     } else if (act === 'toggle-item') {
+      if (e.target.closest('.stepper')) return;
       const item = btn.dataset.item;
       const meta = MENU_ITEMS.find(m => m.key === item);
       if (meta && meta.hasCustom) {
@@ -1496,6 +1492,7 @@
       }
       flashPhone('customer');
     } else if (act === 'pos-toggle-item') {
+      if (e.target.closest('.stepper')) return;
       const item = btn.dataset.item;
       const meta = MENU_ITEMS.find(m => m.key === item);
       if (meta && meta.hasCustom && !state.soldOut[item]) {
@@ -1517,6 +1514,9 @@
       if (method === 'Cash' || method === 'LINEPay') {
         state.posPaymentMethod = method;
       }
+    } else if (act === 'pos-clear') {
+      state.posQty = { tofu: 0, doubao: 0, kimchi: 0 };
+      state.posExpandedItem = null;
     } else if (act === 'pos-submit') {
       if (state.storeStatus !== 'open') return;
       const posTotals = getPosTotals();
