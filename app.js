@@ -1,19 +1,25 @@
 (() => {
   'use strict';
 
-  const PRICES = { tofu: 80, doubao: 60, kimchi: 40 };
   const MENU_ITEMS = [
     { key: 'tofu', name: '招牌現炸脆皮臭豆腐', shortName: '臭豆腐', price: 80, hasFry: true, hasCustom: true, badge: '主打', sub: '' },
     { key: 'doubao', name: '泡菜豆包', shortName: '豆包', price: 60, hasFry: true, hasCustom: true, badge: null, sub: '' },
     { key: 'kimchi', name: '單點泡菜', shortName: '泡菜', price: 40, hasFry: false, hasCustom: false, badge: null, sub: '免客製' }
   ];
-  const FRY_OPTIONS = ['正常（外酥內嫩）', '酥一點（金黃脆口）'];
   const FRY_OPTION_META = [
-    { val: FRY_OPTIONS[0], title: '正常', sub: '外酥內嫩' },
-    { val: FRY_OPTIONS[1], title: '酥一點', sub: '金黃脆口' }
+    { val: '正常（外酥內嫩）', title: '正常', sub: '外酥內嫩' },
+    { val: '酥一點（金黃脆口）', title: '酥一點', sub: '金黃脆口' }
   ];
+  const DEFAULT_FRY = FRY_OPTION_META[0].val;
   const SPICE_OPTIONS = ['不辣', '微辣', '小辣', '中辣', '大辣'];
   const GARLIC_OPTIONS = ['正常蒜', '多蒜', '素食不加'];
+
+  function createDefaultSpecs() {
+    return {
+      tofu: { fry: DEFAULT_FRY, spice: '小辣', garlic: '正常蒜' },
+      doubao: { fry: DEFAULT_FRY, spice: '微辣', garlic: '正常蒜' }
+    };
+  }
 
   function createDefaultPosDraft(soldOut = { tofu: false, doubao: false, kimchi: false }) {
     return {
@@ -24,10 +30,7 @@
       },
       posExpandedItem: !soldOut.tofu ? 'tofu' : (!soldOut.doubao ? 'doubao' : null),
       posPaymentMethod: 'Cash',
-      posSpecs: {
-        tofu: { fry: FRY_OPTIONS[0], spice: '小辣', garlic: '正常蒜' },
-        doubao: { fry: FRY_OPTIONS[0], spice: '微辣', garlic: '正常蒜' }
-      }
+      posSpecs: createDefaultSpecs()
     };
   }
 
@@ -55,19 +58,13 @@
     return {
       custStep: 'Step01',
       merchTab: 'Tab1Idle',
-      qtyTofu: 1,
-      qtyDoubao: 0,
-      qtyKimchi: 0,
-      paymentMethod: 'LINEPay',
+      qty: { tofu: 1, doubao: 0, kimchi: 0 },
       soldOut: { tofu: false, doubao: false, kimchi: false },
       storeStatus: 'open', // 'open' | 'closing' | 'closed'
       isGuest: false,
       waitingCount: 3,
       expandedItem: 'tofu',
-      specs: {
-        tofu: { fry: FRY_OPTIONS[0], spice: '小辣', garlic: '正常蒜' },
-        doubao: { fry: FRY_OPTIONS[0], spice: '微辣', garlic: '正常蒜' }
-      },
+      specs: createDefaultSpecs(),
       posOrderNumber: 48,
       ...createDefaultPosDraft(),
       posQueue: [],
@@ -163,78 +160,133 @@
     };
   }
 
-  function getTotals() {
-    const tQty = state.soldOut.tofu ? 0 : state.qtyTofu;
-    const dQty = state.soldOut.doubao ? 0 : state.qtyDoubao;
-    const kQty = state.soldOut.kimchi ? 0 : state.qtyKimchi;
-    const totalQty = tQty + dQty + kQty;
-    const totalPrice =
-      tQty * PRICES.tofu +
-      dQty * PRICES.doubao +
-      kQty * PRICES.kimchi;
-    return { totalQty, totalPrice, tQty, dQty, kQty };
+  function isSingleView() {
+    return state.viewMode === 'single' || window.innerWidth <= 900;
   }
 
-  function getPosTotals() {
-    const tQty = state.soldOut.tofu ? 0 : state.posQty.tofu;
-    const dQty = state.soldOut.doubao ? 0 : state.posQty.doubao;
-    const kQty = state.soldOut.kimchi ? 0 : state.posQty.kimchi;
-    const totalQty = tQty + dQty + kQty;
-    const totalPrice =
-      tQty * PRICES.tofu +
-      dQty * PRICES.doubao +
-      kQty * PRICES.kimchi;
-    return { totalQty, totalPrice, tQty, dQty, kQty };
+  function getMenuStep() {
+    return getSoldOutCount() > 0 ? 'Step02SoldOut' : 'Step02';
+  }
+
+  function getFastPosTab() {
+    return getSoldOutCount() > 0 ? 'Tab4SoldOut' : 'Tab4FastPOS';
+  }
+
+  function formatOrderNo(num) {
+    return `#${String(num).padStart(3, '0')}`;
+  }
+
+  function setCustTypeMode(mode) {
+    state.custTypeMode = mode;
+    saveTypeMode(CUST_TYPE_STORAGE_KEY, mode);
+  }
+
+  function setMerchTypeMode(mode) {
+    state.merchTypeMode = mode;
+    saveTypeMode(MERCH_TYPE_STORAGE_KEY, mode);
+  }
+
+  function selectActivePhone(who, closeMobileSheet = false) {
+    state.activePhone = who;
+    if (closeMobileSheet) {
+      $mobileSheet.classList.add('hidden');
+    }
+    render();
+  }
+
+  function resetFlow() {
+    clearMerchSnackbar();
+    clearTimeout(toastTimers.cust);
+    clearTimeout(toastTimers.merch);
+    toastTimers.cust = null;
+    toastTimers.merch = null;
+    const keepView = {
+      viewMode: state.viewMode,
+      activePhone: state.activePhone,
+      toolbarHidden: state.toolbarHidden,
+      custTypeMode: state.custTypeMode,
+      merchTypeMode: state.merchTypeMode
+    };
+    state = Object.assign(createInitialState(), keepView);
+  }
+
+  function finalizeClosingIfDone() {
+    if (state.storeStatus === 'closing' && !hasActiveOrder046()) {
+      state.storeStatus = 'closed';
+      state.merchOverlay = 'settlement';
+    }
+  }
+
+  function toggleExpandedItem(stateKey, item) {
+    const meta = MENU_ITEMS.find(m => m.key === item);
+    if (meta && meta.hasCustom && !state.soldOut[item]) {
+      state[stateKey] = state[stateKey] === item ? null : item;
+    }
+  }
+
+  function adjustItemQty(qtyMap, item, delta) {
+    if (item in qtyMap && !state.soldOut[item]) {
+      qtyMap[item] = Math.max(0, qtyMap[item] + delta);
+    }
+  }
+
+  function setItemSpec(specsMap, { item, key, val }) {
+    if (specsMap[item]) {
+      specsMap[item][key] = val;
+    }
+  }
+
+  function computeTotals(rawQtys) {
+    const qtys = {};
+    let totalQty = 0;
+    let totalPrice = 0;
+    for (const item of MENU_ITEMS) {
+      const q = state.soldOut[item.key] ? 0 : (rawQtys[item.key] || 0);
+      qtys[item.key] = q;
+      totalQty += q;
+      totalPrice += q * item.price;
+    }
+    return { totalQty, totalPrice, qtys };
+  }
+
+  function formatFryShort(fry) {
+    return fry.startsWith('正常') ? '正常炸' : '酥一點';
   }
 
   function formatOrderSummaryFrom(qtys, specsMap) {
     const parts = [];
-    if (!state.soldOut.tofu && qtys.tofu > 0) {
-      const s = specsMap.tofu;
-      const fryShort = s.fry.startsWith('正常') ? '正常炸' : '酥一點';
-      parts.push(`招牌現炸脆皮臭豆腐（${fryShort} / ${s.spice} / ${s.garlic}）× ${qtys.tofu}`);
-    }
-    if (!state.soldOut.doubao && qtys.doubao > 0) {
-      const s = specsMap.doubao;
-      const fryShort = s.fry.startsWith('正常') ? '正常炸' : '酥一點';
-      parts.push(`泡菜豆包（${fryShort} / ${s.spice} / ${s.garlic}）× ${qtys.doubao}`);
-    }
-    if (!state.soldOut.kimchi && qtys.kimchi > 0) {
-      parts.push(`單點泡菜 × ${qtys.kimchi}`);
+    for (const item of MENU_ITEMS) {
+      const q = qtys[item.key];
+      if (state.soldOut[item.key] || !(q > 0)) continue;
+      if (item.hasCustom) {
+        const s = specsMap[item.key];
+        parts.push(`${item.name}（${formatFryShort(s.fry)} / ${s.spice} / ${s.garlic}）× ${q}`);
+      } else {
+        parts.push(`${item.name} × ${q}`);
+      }
     }
     return parts.length ? parts.join('、') : '尚未選擇餐點';
   }
 
   function formatOrderSummary() {
-    return formatOrderSummaryFrom(
-      { tofu: state.qtyTofu, doubao: state.qtyDoubao, kimchi: state.qtyKimchi },
-      state.specs
-    );
-  }
-
-  function formatPosOrderSummary() {
-    return formatOrderSummaryFrom(state.posQty, state.posSpecs);
+    return formatOrderSummaryFrom(state.qty, state.specs);
   }
 
   function formatCompactItems() {
-    const items = [];
-    if (!state.soldOut.tofu && state.qtyTofu > 0) items.push(`招牌現炸脆皮臭豆腐\u00A0×\u00A0${state.qtyTofu}`);
-    if (!state.soldOut.doubao && state.qtyDoubao > 0) items.push(`泡菜豆包\u00A0×\u00A0${state.qtyDoubao}`);
-    if (!state.soldOut.kimchi && state.qtyKimchi > 0) items.push(`單點泡菜\u00A0×\u00A0${state.qtyKimchi}`);
-    return items.join(' • ') || '招牌現炸脆皮臭豆腐\u00A0×\u00A01';
+    const items = MENU_ITEMS
+      .filter(item => !state.soldOut[item.key] && state.qty[item.key] > 0)
+      .map(item => `${item.name}\u00A0×\u00A0${state.qty[item.key]}`);
+    return items.join(' • ') || `${MENU_ITEMS[0].name}\u00A0×\u00A01`;
   }
 
   function getOrderSpecGroups(qtys, specsMap, ignoreSoldOut = false) {
     const groups = [];
-    if ((ignoreSoldOut || !state.soldOut.tofu) && qtys.tofu > 0) {
-      const s = specsMap.tofu;
-      const fryShort = s.fry.startsWith('正常') ? '正常炸' : '酥一點';
-      groups.push({ label: '臭豆腐', tags: [fryShort, s.spice, s.garlic] });
-    }
-    if ((ignoreSoldOut || !state.soldOut.doubao) && qtys.doubao > 0) {
-      const s = specsMap.doubao;
-      const fryShort = s.fry.startsWith('正常') ? '正常炸' : '酥一點';
-      groups.push({ label: '豆包', tags: [fryShort, s.spice, s.garlic] });
+    for (const item of MENU_ITEMS) {
+      if (!item.hasCustom) continue;
+      if ((ignoreSoldOut || !state.soldOut[item.key]) && qtys[item.key] > 0) {
+        const s = specsMap[item.key];
+        groups.push({ label: item.shortName, tags: [formatFryShort(s.fry), s.spice, s.garlic] });
+      }
     }
     if (!groups.length) {
       groups.push({ label: null, tags: ['免炸', '固定風味'] });
@@ -259,13 +311,12 @@
   }
 
   function createOrder046Snapshot() {
-    const totals = getTotals();
+    const totals = computeTotals(state.qty);
     return {
-      totalQty: totals.totalQty,
       totalPrice: totals.totalPrice,
       summary: formatOrderSummary(),
       compactItems: formatCompactItems(),
-      specGroups: getOrderSpecGroups({ tofu: totals.tQty, doubao: totals.dQty, kimchi: totals.kQty }, state.specs, true)
+      specGroups: getOrderSpecGroups(totals.qtys, state.specs, true)
     };
   }
 
@@ -285,8 +336,7 @@
     el.classList.remove('sync-flash');
     void el.offsetWidth;
     el.classList.add('sync-flash');
-    const isSingle = state.viewMode === 'single' || window.innerWidth <= 900;
-    if (isSingle && state.activePhone !== target) {
+    if (isSingleView() && state.activePhone !== target) {
       if (target === 'customer') state.unreadCust = true;
       if (target === 'merchant') state.unreadMerch = true;
       updateUnreadUI();
@@ -294,15 +344,16 @@
   }
 
   function showToast(who, msg) {
-    if (who === 'customer') {
-      state.custToast = msg;
-      clearTimeout(toastTimers.cust);
-      toastTimers.cust = setTimeout(() => { state.custToast = null; render(); }, 2200);
-    } else {
-      state.merchToast = msg;
-      clearTimeout(toastTimers.merch);
-      toastTimers.merch = setTimeout(() => { state.merchToast = null; render(); }, 2200);
-    }
+    const isCust = who === 'customer';
+    const stateKey = isCust ? 'custToast' : 'merchToast';
+    const timerKey = isCust ? 'cust' : 'merch';
+    state[stateKey] = msg;
+    clearTimeout(toastTimers[timerKey]);
+    toastTimers[timerKey] = setTimeout(() => {
+      state[stateKey] = null;
+      toastTimers[timerKey] = null;
+      render();
+    }, 2200);
     render();
   }
 
@@ -338,8 +389,10 @@
     return `<button class="type-toggle-btn ${isLarge ? 'active' : ''}" type="button" data-action="toggle-cust-type" aria-pressed="${isLarge}" title="切換顧客端字體大小">${isLarge ? '大字 ON' : '大字'}</button>`;
   }
 
+  const EMPTY_BOTTOM_BAR_HTML = '<div class="bottom-bar bottom-bar-empty" style="padding-top:8px;"><div class="home-indicator"></div></div>';
+
   function renderCustomerPhone() {
-    const { totalQty, totalPrice, tQty, dQty, kQty } = getTotals();
+    const { totalQty, totalPrice, qtys } = computeTotals(state.qty);
     const snap = state.order046Snapshot;
     const step = state.custStep;
     const isClosedBrowsing = state.storeStatus !== 'open' && ['Step01', 'Step02', 'Step02SoldOut', 'Step03LinePay', 'Step03Cash'].includes(step);
@@ -359,7 +412,7 @@
       bodyHTML = `
         <div class="closed-hero-card">
           <div class="t-hero-title">今日已打烊</div>
-          <div class="t-body-sub">
+          <div class="t-sub">
             感謝今日光臨！目前已停止線上接單與現場代點，明日 17:00 準時開鍋。
           </div>
           <span class="pill pill-red">停止接新單</span>
@@ -391,7 +444,7 @@
 
         <div class="section-label">用餐型態選擇</div>
         <div class="segmented">
-          <button class="seg-btn active" type="button" data-action="seg-takeout">外帶自取（推薦）</button>
+          <button class="seg-btn active" type="button">外帶自取（推薦）</button>
           <button class="seg-btn" type="button" data-action="seg-dinein">內用（目前客滿）</button>
         </div>
 
@@ -428,7 +481,6 @@
       const soldOutCount = getSoldOutCount();
       const isSoldOut = soldOutCount > 0;
       const soldOutNames = MENU_ITEMS.filter(m => state.soldOut[m.key]).map(m => `「${m.name}」`).join('、');
-      const qtyMap = { tofu: tQty, doubao: dQty, kimchi: kQty };
 
       headerHTML = `
         <div class="cust-header">
@@ -440,7 +492,7 @@
           </div>
         </div>`;
 
-      const menuCardsHTML = renderMenuCardsHTML(qtyMap, state.expandedItem, false);
+      const menuCardsHTML = renderMenuCardsHTML(qtys, state.expandedItem, false);
 
       bodyHTML = `
         ${isSoldOut ? `<div class="alert-banner alert-banner-red">${soldOutNames}已售罄${soldOutCount < 3 ? '，其餘品項仍可正常點餐' : ''}</div>` : ''}
@@ -451,7 +503,7 @@
         <div class="bottom-bar">
           <div class="summary-row">
             <span>合計 ${totalQty} 份餐點${isSoldOut ? '（已排除售罄品項）' : ''}</span>
-            <span class="summary-price">NT$ ${totalPrice}</span>
+            <span class="t-price-lg">NT$ ${totalPrice}</span>
           </div>
           <button class="cta-btn" type="button" data-action="go-pay" ${totalQty === 0 ? 'disabled' : ''}>前往確認付款 ➔</button>
           <div class="home-indicator"></div>
@@ -471,7 +523,7 @@
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <span class="t-card-title">訂單品項摘要（外帶自取）</span>
-            <span class="summary-price">NT$ ${totalPrice}</span>
+            <span class="t-price-lg">NT$ ${totalPrice}</span>
           </div>
           <div class="t-sub">• ${formatOrderSummary()}</div>
         </div>
@@ -531,7 +583,7 @@
           <span class="t-meta">收現條碼 • #046</span>
         </div>
       `;
-      bottomHTML = `<div class="bottom-bar bottom-bar-empty" style="padding-top:8px;"><div class="home-indicator"></div></div>`;
+      bottomHTML = EMPTY_BOTTOM_BAR_HTML;
     } else if (step === 'Step04Frying') {
       headerHTML = `
         <div class="cust-header">
@@ -574,7 +626,7 @@
           <span class="t-meta">取餐掃描條碼 • #046</span>
         </div>
       `;
-      bottomHTML = `<div class="bottom-bar bottom-bar-empty" style="padding-top:8px;"><div class="home-indicator"></div></div>`;
+      bottomHTML = EMPTY_BOTTOM_BAR_HTML;
     } else if (step === 'Step05Ready') {
       headerHTML = `
         <div class="cust-header">
@@ -596,7 +648,7 @@
           <div class="barcode-bars" style="margin-top:4px;"></div>
         </div>
       `;
-      bottomHTML = `<div class="bottom-bar bottom-bar-empty" style="padding-top:8px;"><div class="home-indicator"></div></div>`;
+      bottomHTML = EMPTY_BOTTOM_BAR_HTML;
     } else if (step === 'Step05Done') {
       headerHTML = `
         <div class="cust-header">
@@ -610,7 +662,7 @@
         <div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 16px;">
           <div style="width:60px;height:60px;border-radius:50%;background:var(--green);color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;">✓</div>
           <div class="t-hero-title">已完成領餐！</div>
-          <div class="t-body-sub">單號 #046 已核銷交付，祝您享用！</div>
+          <div class="t-sub">單號 #046 已核銷交付，祝您享用！</div>
         </div>
 
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
@@ -627,7 +679,7 @@
     }
 
     const overlayHTML = state.custOverlay === 'dinein' ? `
-      <div class="sheet-backdrop" data-backdrop="cust">
+      <div class="sheet-backdrop">
         <div class="sheet-card">
           <div class="sheet-handle"></div>
           <div class="sheet-title">目前內用座位已滿</div>
@@ -730,12 +782,12 @@
   }
 
   function renderMerchantPhone() {
-    const { totalPrice, tQty, dQty, kQty } = getTotals();
+    const { totalPrice, qtys } = computeTotals(state.qty);
     const tab = state.merchTab;
     const snap = state.order046Snapshot;
     const orderPrice = snap ? snap.totalPrice : totalPrice;
     const compactItems = snap ? snap.compactItems : formatCompactItems();
-    const orderSpecGroups = snap ? snap.specGroups : getOrderSpecGroups({ tofu: tQty, doubao: dQty, kimchi: kQty }, state.specs);
+    const orderSpecGroups = snap ? snap.specGroups : getOrderSpecGroups(qtys, state.specs);
     const soldOutCount = getSoldOutCount();
     const isStoreStopped = state.storeStatus !== 'open';
 
@@ -873,82 +925,79 @@
           </div>
         `).join('')}
       `;
-    } else if (tab === 'Tab3PickupReady') {
-      const is046Ready = state.custStep === 'Step05Ready';
-      const pickupSpecText = orderSpecGroups
-        .map(g => (orderSpecGroups.length > 1 && g.label ? `${g.label}（${g.tags.join(' / ')}）` : g.tags.join(' • ')))
-        .join('；');
-      bodyHTML = `
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="t-card-title">出餐台 A / 叫號廣播</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span class="pill pill-green">● 待取 ${is046Ready ? 2 : 1} 組</span>
-            <span class="pill pill-brand">保溫燈正常</span>
+    } else if (tab === 'Tab3PickupReady' || tab === 'Tab3PickupDone') {
+      const waitingPickupListHTML = `
+        <div class="section-label">待領餐清單</div>
+        <div class="card" style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="t-card-title">#043 • 訪客（無推播）</span>
+            <span class="pill pill-red">久候 08:30</span>
           </div>
+          <div class="t-sub">泡菜豆包 × 1（正常炸 / 不辣 / 素食不加） • NT$ 60</div>
         </div>
+      `;
+      if (tab === 'Tab3PickupReady') {
+        const is046Ready = state.custStep === 'Step05Ready';
+        const pickupSpecText = orderSpecGroups
+          .map(g => (orderSpecGroups.length > 1 && g.label ? `${g.label}（${g.tags.join(' / ')}）` : g.tags.join(' • ')))
+          .join('；');
+        bodyHTML = `
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="t-card-title">出餐台 A / 叫號廣播</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="pill pill-green">● 待取 ${is046Ready ? 2 : 1} 組</span>
+              <span class="pill pill-brand">保溫燈正常</span>
+            </div>
+          </div>
 
-        ${is046Ready ? `
-          <div class="card-green-border" style="display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-              <div style="display:flex;align-items:center;gap:6px;">
-                <span class="t-order-no">#046</span>
-                <span class="pill pill-amber">已出餐 00:15</span>
+          ${is046Ready ? `
+            <div class="card-green-border" style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span class="t-order-no">#046</span>
+                  <span class="pill pill-amber">已出餐 00:15</span>
+                </div>
+                <span class="pill pill-green">${state.isGuest ? '訪客取餐' : 'LINE 會員'}</span>
               </div>
-              <span class="pill pill-green">${state.isGuest ? '訪客取餐' : 'LINE 會員'}</span>
+              <div class="t-item-line">${compactItems}</div>
+              <div class="t-sub">${pickupSpecText}（外帶自取）</div>
+              <div class="btn-row">
+                <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="merch-recall">重新叫號</button>
+                <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="merch-push">LINE 推播</button>
+              </div>
+              <button class="cta-btn cta-btn-green" type="button" data-action="merch-verify-pickup">✓ 完成核銷交餐</button>
             </div>
-            <div class="t-item-line">${compactItems}</div>
-            <div class="t-sub">${pickupSpecText}（外帶自取）</div>
-            <div class="btn-row">
-              <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="merch-recall">重新叫號</button>
-              <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="merch-push">LINE 推播</button>
+          ` : `
+            <div class="card-subtle" style="text-align:center;">
+              <div class="t-card-title">目前無已起鍋主線訂單</div>
             </div>
-            <button class="cta-btn cta-btn-green" type="button" data-action="merch-verify-pickup">✓ 完成核銷交餐</button>
-          </div>
-        ` : `
-          <div class="card-subtle" style="text-align:center;">
-            <div class="t-card-title">目前無已起鍋主線訂單</div>
-          </div>
-        `}
+          `}
 
-        <div class="section-label">待領餐清單</div>
-        <div class="card" style="display:flex;flex-direction:column;gap:6px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span class="t-card-title">#043 • 訪客（無推播）</span>
-            <span class="pill pill-red">久候 08:30</span>
+          ${waitingPickupListHTML}
+        `;
+      } else {
+        bodyHTML = `
+          <div class="card" style="background:var(--green-bg);border-color:var(--green);">
+            <div class="t-sub-green" style="font-weight:900;">✓ #046 已核銷交餐</div>
           </div>
-          <div class="t-sub">泡菜豆包 × 1（正常炸 / 不辣 / 素食不加） • NT$ 60</div>
-        </div>
-      `;
-    } else if (tab === 'Tab3PickupDone') {
-      bodyHTML = `
-        <div class="card" style="background:var(--green-bg);border-color:var(--green);">
-          <div class="t-sub-green" style="font-weight:900;">✓ #046 已核銷交餐</div>
-        </div>
 
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="t-card-title">出餐台 A / 叫號廣播</span>
-          <span class="pill pill-brand">● 待取 1 組 • 保溫正常</span>
-        </div>
-
-        <div class="section-label">待領餐清單</div>
-        <div class="card" style="display:flex;flex-direction:column;gap:6px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span class="t-card-title">#043 • 訪客（無推播）</span>
-            <span class="pill pill-red">久候 08:30</span>
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="t-card-title">出餐台 A / 叫號廣播</span>
+            <span class="pill pill-brand">● 待取 1 組 • 保溫正常</span>
           </div>
-          <div class="t-sub">泡菜豆包 × 1（正常炸 / 不辣 / 素食不加） • NT$ 60</div>
-        </div>
-      `;
+
+          ${waitingPickupListHTML}
+        `;
+      }
     } else if (tab === 'Tab4FastPOS' || tab === 'Tab4SoldOut') {
       const isSoldOut = soldOutCount > 0;
       const allSoldOut = soldOutCount === MENU_ITEMS.length;
-      const posTotals = getPosTotals();
-      const posQtyMap = { tofu: posTotals.tQty, doubao: posTotals.dQty, kimchi: posTotals.kQty };
-      const orderNoStr = '#' + String(state.posOrderNumber).padStart(3, '0');
+      const posTotals = computeTotals(state.posQty);
+      const orderNoStr = formatOrderNo(state.posOrderNumber);
       const soldOutNames = MENU_ITEMS.filter(m => state.soldOut[m.key]).map(m => m.shortName).join('、');
       const isLinePay = state.posPaymentMethod === 'LINEPay';
 
-      const posCardsHTML = renderMenuCardsHTML(posQtyMap, state.posExpandedItem, true);
+      const posCardsHTML = renderMenuCardsHTML(posTotals.qtys, state.posExpandedItem, true);
 
       let ctaText = '';
       if (isStoreStopped) {
@@ -1033,27 +1082,23 @@
         closeSectionHTML = `
           <button class="cta-btn cta-btn-red" type="button" data-action="request-close-store">一鍵打烊（停止接新單）</button>
         `;
-      } else if (state.storeStatus === 'closing') {
-        closeSectionHTML = `
-          <div class="card-amber t-sub-amber">
-            收尾中：尚有 #046 未完成，交餐後自動結算。
-          </div>
-          <div class="btn-row">
-            <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="reopen-store">恢復營業</button>
-            <button class="btn-sm btn-sm-primary" style="flex:1;" type="button" data-action="open-settlement">提前查看結算</button>
-          </div>
-        `;
       } else {
+        const isClosing = state.storeStatus === 'closing';
         closeSectionHTML = `
+          ${isClosing ? `
+            <div class="card-amber t-sub-amber">
+              收尾中：尚有 #046 未完成，交餐後自動結算。
+            </div>
+          ` : ''}
           <div class="btn-row">
             <button class="btn-sm btn-sm-outline" style="flex:1;" type="button" data-action="reopen-store">恢復營業</button>
-            <button class="btn-sm btn-sm-primary" style="flex:1;" type="button" data-action="open-settlement">查看今日結算</button>
+            <button class="btn-sm btn-sm-primary" style="flex:1;" type="button" data-action="open-settlement">${isClosing ? '提前查看結算' : '查看今日結算'}</button>
           </div>
         `;
       }
 
       overlayHTML = `
-      <div class="sheet-backdrop" data-backdrop="merch">
+      <div class="sheet-backdrop">
         <div class="sheet-card">
           <div class="sheet-handle"></div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -1096,7 +1141,7 @@
     } else if (state.merchOverlay === 'close-confirm') {
       const hasActive = hasActiveOrder046();
       overlayHTML = `
-      <div class="sheet-backdrop" data-backdrop="merch">
+      <div class="sheet-backdrop">
         <div class="sheet-card">
           <div class="sheet-handle"></div>
           <div class="sheet-title">確認要立即打烊嗎？</div>
@@ -1115,7 +1160,7 @@
       const stats = getSettlementStats();
       const isClosingPreview = state.storeStatus === 'closing';
       overlayHTML = `
-      <div class="sheet-backdrop" data-backdrop="merch">
+      <div class="sheet-backdrop">
         <div class="sheet-card">
           <div class="sheet-handle"></div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -1167,6 +1212,34 @@
     $capMerch.textContent = tab;
   }
 
+  let $safeAreaProbe = null;
+
+  function getSafeAreaInsets() {
+    if (!$safeAreaProbe) {
+      $safeAreaProbe = document.createElement('div');
+      $safeAreaProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);';
+      document.body.appendChild($safeAreaProbe);
+    }
+    const cs = getComputedStyle($safeAreaProbe);
+    return {
+      top: parseFloat(cs.paddingTop) || 0,
+      right: parseFloat(cs.paddingRight) || 0,
+      bottom: parseFloat(cs.paddingBottom) || 0,
+      left: parseFloat(cs.paddingLeft) || 0
+    };
+  }
+
+  function getFabBounds() {
+    const fabW = $mobileFab.offsetWidth || 44;
+    const fabH = $mobileFab.offsetHeight || 44;
+    const insets = getSafeAreaInsets();
+    const minX = 14 + insets.left;
+    const maxX = Math.max(minX, window.innerWidth - fabW - 14 - insets.right);
+    const minY = 64 + insets.top;
+    const maxY = Math.max(minY, window.innerHeight - fabH - Math.max(88, 76 + insets.bottom));
+    return { fabW, fabH, minX, maxX, minY, maxY };
+  }
+
   function clampFabPosition() {
     if (!fabPos.customized) {
       $mobileFab.style.left = '';
@@ -1175,13 +1248,9 @@
       $mobileFab.style.bottom = '';
       return;
     }
-    const fabW = $mobileFab.offsetWidth || 44;
-    const fabH = $mobileFab.offsetHeight || 44;
-    const margin = 14;
-    const minTop = 64;
-    const maxTop = Math.max(minTop, window.innerHeight - fabH - 24);
-    const left = fabPos.side === 'left' ? margin : Math.max(margin, window.innerWidth - fabW - margin);
-    const top = Math.max(minTop, Math.min(maxTop, fabPos.topRatio * window.innerHeight));
+    const { minX, maxX, minY, maxY } = getFabBounds();
+    const left = fabPos.side === 'left' ? minX : maxX;
+    const top = Math.max(minY, Math.min(maxY, fabPos.topRatio * window.innerHeight));
     $mobileFab.style.right = 'auto';
     $mobileFab.style.bottom = 'auto';
     $mobileFab.style.left = `${left}px`;
@@ -1190,7 +1259,7 @@
 
   function applyLayout() {
     const mobileNative = isMobileNative();
-    const isSingle = state.viewMode === 'single' || window.innerWidth <= 900;
+    const isSingle = isSingleView();
     const cols = $dualStage.querySelectorAll('.phone-col');
     $switcher.classList.toggle('hidden', !isSingle || mobileNative);
 
@@ -1267,49 +1336,36 @@
     const act = btn.dataset.action;
 
     if (act === 'toggle-cust-type') {
-      state.custTypeMode = state.custTypeMode === 'standard' ? 'large' : 'standard';
-      saveTypeMode(CUST_TYPE_STORAGE_KEY, state.custTypeMode);
+      setCustTypeMode(state.custTypeMode === 'standard' ? 'large' : 'standard');
     } else if (act === 'seg-dinein') {
       state.custOverlay = 'dinein';
     } else if (act === 'close-cust-overlay') {
       state.custOverlay = null;
     } else if (act === 'auth-line') {
       state.isGuest = false;
-      state.custStep = getSoldOutCount() > 0 ? 'Step02SoldOut' : 'Step02';
+      state.custStep = getMenuStep();
     } else if (act === 'auth-guest') {
       state.isGuest = true;
-      state.custStep = getSoldOutCount() > 0 ? 'Step02SoldOut' : 'Step02';
-    } else if (act === 'enter-menu') {
-      state.custStep = getSoldOutCount() > 0 ? 'Step02SoldOut' : 'Step02';
+      state.custStep = getMenuStep();
+    } else if (act === 'enter-menu' || act === 'back-step02') {
+      state.custStep = getMenuStep();
     } else if (act === 'back-step01') {
       state.custStep = 'Step01';
-    } else if (act === 'back-step02') {
-      state.custStep = getSoldOutCount() > 0 ? 'Step02SoldOut' : 'Step02';
     } else if (act === 'toggle-item') {
       if (e.target.closest('.stepper')) return;
-      const item = btn.dataset.item;
-      const meta = MENU_ITEMS.find(m => m.key === item);
-      if (meta && meta.hasCustom) {
-        state.expandedItem = state.expandedItem === item ? null : item;
-      }
+      toggleExpandedItem('expandedItem', btn.dataset.item);
     } else if (act === 'qty') {
-      const item = btn.dataset.item;
-      const delta = Number(btn.dataset.delta);
-      if (item === 'tofu' && !state.soldOut.tofu) state.qtyTofu = Math.max(0, state.qtyTofu + delta);
-      if (item === 'doubao' && !state.soldOut.doubao) state.qtyDoubao = Math.max(0, state.qtyDoubao + delta);
-      if (item === 'kimchi' && !state.soldOut.kimchi) state.qtyKimchi = Math.max(0, state.qtyKimchi + delta);
+      adjustItemQty(state.qty, btn.dataset.item, Number(btn.dataset.delta));
     } else if (act === 'spec') {
-      const { item, key, val } = btn.dataset;
-      state.specs[item][key] = val;
+      setItemSpec(state.specs, btn.dataset);
     } else if (act === 'go-pay') {
-      if (getTotals().totalQty > 0) state.custStep = 'Step03LinePay';
+      if (computeTotals(state.qty).totalQty > 0) state.custStep = 'Step03LinePay';
     } else if (act === 'pick-linepay') {
       state.custStep = 'Step03LinePay';
     } else if (act === 'pick-cash') {
       state.custStep = 'Step03Cash';
     } else if (act === 'pay-linepay') {
-      if (getTotals().totalQty === 0) return;
-      state.paymentMethod = 'LINEPay';
+      if (computeTotals(state.qty).totalQty === 0) return;
       state.order046Snapshot = createOrder046Snapshot();
       if (!state.dailyLedger.order046Settled) {
         state.dailyLedger.extraLinePayAmount += state.order046Snapshot.totalPrice;
@@ -1320,15 +1376,11 @@
       state.merchTab = 'Tab2Fryer046';
       flashPhone('merchant');
     } else if (act === 'pay-cash') {
-      if (getTotals().totalQty === 0) return;
-      state.paymentMethod = 'Cash';
+      if (computeTotals(state.qty).totalQty === 0) return;
       state.order046Snapshot = createOrder046Snapshot();
       state.custStep = 'Step04Cash';
       state.merchTab = 'Tab1Cash046';
       flashPhone('merchant');
-    } else if (act === 'switch-to-merchant') {
-      state.activePhone = 'merchant';
-      state.unreadMerch = false;
     } else if (act === 'restart-flow') {
       if (state.storeStatus !== 'open') {
         state.custStep = 'Step01';
@@ -1338,16 +1390,7 @@
           state.merchTab = 'Tab1Idle';
         }
       } else {
-        clearTimeout(snackbarTimer);
-        snackbarTimer = null;
-        const keepView = {
-          viewMode: state.viewMode,
-          activePhone: state.activePhone,
-          toolbarHidden: state.toolbarHidden,
-          custTypeMode: state.custTypeMode,
-          merchTypeMode: state.merchTypeMode
-        };
-        state = Object.assign(createInitialState(), keepView);
+        resetFlow();
         flashPhone('merchant');
       }
     }
@@ -1368,8 +1411,7 @@
     if (act === 'set-merch-type') {
       const mode = btn.dataset.val;
       if (mode === 'large' || mode === 'easy') {
-        state.merchTypeMode = mode;
-        saveTypeMode(MERCH_TYPE_STORAGE_KEY, mode);
+        setMerchTypeMode(mode);
       }
     } else if (act === 'tab-audit') {
       clearMerchSnackbar();
@@ -1383,7 +1425,7 @@
       state.merchTab = state.custStep === 'Step05Done' ? 'Tab3PickupDone' : 'Tab3PickupReady';
     } else if (act === 'tab-fastpos') {
       clearMerchSnackbar();
-      state.merchTab = getSoldOutCount() > 0 ? 'Tab4SoldOut' : 'Tab4FastPOS';
+      state.merchTab = getFastPosTab();
     } else if (act === 'open-control-sheet') {
       state.merchOverlay = 'control';
     } else if (act === 'close-merch-overlay-only') {
@@ -1420,18 +1462,16 @@
       if (!item || !(item in state.soldOut)) return;
       state.soldOut[item] = !state.soldOut[item];
       if (state.soldOut[item]) {
-        if (item === 'tofu') state.qtyTofu = 0;
-        if (item === 'doubao') state.qtyDoubao = 0;
-        if (item === 'kimchi') state.qtyKimchi = 0;
+        state.qty[item] = 0;
         if (state.expandedItem === item) state.expandedItem = null;
         state.posQty[item] = 0;
         if (state.posExpandedItem === item) state.posExpandedItem = null;
       }
       if (state.merchTab === 'Tab4FastPOS' || state.merchTab === 'Tab4SoldOut') {
-        state.merchTab = getSoldOutCount() > 0 ? 'Tab4SoldOut' : 'Tab4FastPOS';
+        state.merchTab = getFastPosTab();
       }
       if (state.custStep === 'Step02' || state.custStep === 'Step02SoldOut') {
-        state.custStep = getSoldOutCount() > 0 ? 'Step02SoldOut' : 'Step02';
+        state.custStep = getMenuStep();
         flashPhone('customer');
       } else if (state.soldOut[item] && (state.custStep === 'Step03LinePay' || state.custStep === 'Step03Cash')) {
         state.custStep = 'Step02SoldOut';
@@ -1443,14 +1483,11 @@
       state.merchTab = 'Tab1Idle';
       state.custStep = 'Step01';
       state.order046Snapshot = null;
-      if (state.storeStatus === 'closing' && !hasActiveOrder046()) {
-        state.storeStatus = 'closed';
-        state.merchOverlay = 'settlement';
-      }
+      finalizeClosingIfDone();
       flashPhone('customer');
     } else if (act === 'merch-confirm-cash') {
       if (!state.dailyLedger.order046Settled) {
-        state.dailyLedger.extraCashAmount += (state.order046Snapshot ? state.order046Snapshot.totalPrice : getTotals().totalPrice);
+        state.dailyLedger.extraCashAmount += (state.order046Snapshot ? state.order046Snapshot.totalPrice : computeTotals(state.qty).totalPrice);
         state.dailyLedger.extraCashCount += 1;
         state.dailyLedger.order046Settled = true;
       }
@@ -1486,29 +1523,15 @@
       if (state.custStep !== 'Step05Ready') return;
       state.merchTab = 'Tab3PickupDone';
       state.custStep = 'Step05Done';
-      if (state.storeStatus === 'closing' && !hasActiveOrder046()) {
-        state.storeStatus = 'closed';
-        state.merchOverlay = 'settlement';
-      }
+      finalizeClosingIfDone();
       flashPhone('customer');
     } else if (act === 'pos-toggle-item') {
       if (e.target.closest('.stepper')) return;
-      const item = btn.dataset.item;
-      const meta = MENU_ITEMS.find(m => m.key === item);
-      if (meta && meta.hasCustom && !state.soldOut[item]) {
-        state.posExpandedItem = state.posExpandedItem === item ? null : item;
-      }
+      toggleExpandedItem('posExpandedItem', btn.dataset.item);
     } else if (act === 'pos-qty') {
-      const item = btn.dataset.item;
-      const delta = Number(btn.dataset.delta);
-      if (item in state.posQty && !state.soldOut[item]) {
-        state.posQty[item] = Math.max(0, state.posQty[item] + delta);
-      }
+      adjustItemQty(state.posQty, btn.dataset.item, Number(btn.dataset.delta));
     } else if (act === 'pos-spec') {
-      const { item, key, val } = btn.dataset;
-      if (state.posSpecs[item]) {
-        state.posSpecs[item][key] = val;
-      }
+      setItemSpec(state.posSpecs, btn.dataset);
     } else if (act === 'pos-pay-method') {
       const method = btn.dataset.val;
       if (method === 'Cash' || method === 'LINEPay') {
@@ -1519,10 +1542,10 @@
       state.posExpandedItem = null;
     } else if (act === 'pos-submit') {
       if (state.storeStatus !== 'open') return;
-      const posTotals = getPosTotals();
+      const posTotals = computeTotals(state.posQty);
       if (posTotals.totalQty === 0) return;
 
-      const orderNo = '#' + String(state.posOrderNumber).padStart(3, '0');
+      const orderNo = formatOrderNo(state.posOrderNumber);
       const isLinePay = state.posPaymentMethod === 'LINEPay';
       if (isLinePay) {
         state.dailyLedger.extraLinePayAmount += posTotals.totalPrice;
@@ -1534,9 +1557,8 @@
 
       state.posQueue.push({
         orderNo,
-        summary: formatPosOrderSummary(),
+        summary: formatOrderSummaryFrom(state.posQty, state.posSpecs),
         totalPrice: posTotals.totalPrice,
-        totalQty: posTotals.totalQty,
         paymentMethod: state.posPaymentMethod
       });
 
@@ -1551,25 +1573,16 @@
   });
 
   // Toolbar & Switcher Events
-  $btnCustStd.addEventListener('click', () => { state.custTypeMode = 'standard'; saveTypeMode(CUST_TYPE_STORAGE_KEY, 'standard'); render(); });
-  $btnCustLarge.addEventListener('click', () => { state.custTypeMode = 'large'; saveTypeMode(CUST_TYPE_STORAGE_KEY, 'large'); render(); });
-  $btnMerchLarge.addEventListener('click', () => { state.merchTypeMode = 'large'; saveTypeMode(MERCH_TYPE_STORAGE_KEY, 'large'); render(); });
-  $btnMerchEasy.addEventListener('click', () => { state.merchTypeMode = 'easy'; saveTypeMode(MERCH_TYPE_STORAGE_KEY, 'easy'); render(); });
+  $btnCustStd.addEventListener('click', () => { setCustTypeMode('standard'); render(); });
+  $btnCustLarge.addEventListener('click', () => { setCustTypeMode('large'); render(); });
+  $btnMerchLarge.addEventListener('click', () => { setMerchTypeMode('large'); render(); });
+  $btnMerchEasy.addEventListener('click', () => { setMerchTypeMode('easy'); render(); });
   $btnModeDual.addEventListener('click', () => { userPickedViewMode = true; state.viewMode = 'dual'; render(); });
   $btnModeSingle.addEventListener('click', () => { userPickedViewMode = true; state.viewMode = 'single'; render(); });
-  $switchCust.addEventListener('click', () => { state.activePhone = 'customer'; state.unreadCust = false; render(); });
-  $switchMerch.addEventListener('click', () => { state.activePhone = 'merchant'; state.unreadMerch = false; render(); });
+  $switchCust.addEventListener('click', () => selectActivePhone('customer'));
+  $switchMerch.addEventListener('click', () => selectActivePhone('merchant'));
   document.getElementById('btn-reset').addEventListener('click', () => {
-    clearTimeout(snackbarTimer);
-    snackbarTimer = null;
-    const keepView = {
-      viewMode: state.viewMode,
-      activePhone: state.activePhone,
-      toolbarHidden: state.toolbarHidden,
-      custTypeMode: state.custTypeMode,
-      merchTypeMode: state.merchTypeMode
-    };
-    state = Object.assign(createInitialState(), keepView);
+    resetFlow();
     render();
   });
   document.getElementById('btn-hide-tb').addEventListener('click', () => { state.toolbarHidden = true; render(); });
@@ -1581,29 +1594,10 @@
       $mobileSheet.classList.add('hidden');
     }
   });
-  $msCust.addEventListener('click', () => {
-    state.activePhone = 'customer';
-    state.unreadCust = false;
-    $mobileSheet.classList.add('hidden');
-    render();
-  });
-  $msMerch.addEventListener('click', () => {
-    state.activePhone = 'merchant';
-    state.unreadMerch = false;
-    $mobileSheet.classList.add('hidden');
-    render();
-  });
+  $msCust.addEventListener('click', () => selectActivePhone('customer', true));
+  $msMerch.addEventListener('click', () => selectActivePhone('merchant', true));
   $msReset.addEventListener('click', () => {
-    clearTimeout(snackbarTimer);
-    snackbarTimer = null;
-    const keepView = {
-      viewMode: state.viewMode,
-      activePhone: state.activePhone,
-      toolbarHidden: state.toolbarHidden,
-      custTypeMode: state.custTypeMode,
-      merchTypeMode: state.merchTypeMode
-    };
-    state = Object.assign(createInitialState(), keepView);
+    resetFlow();
     $mobileSheet.classList.add('hidden');
     render();
   });
@@ -1645,12 +1639,9 @@
         }
       }
       if (!moved) return;
-      const fabW = $mobileFab.offsetWidth || 44;
-      const fabH = $mobileFab.offsetHeight || 44;
-      const maxX = Math.max(14, window.innerWidth - fabW - 14);
-      const maxY = Math.max(64, window.innerHeight - fabH - 24);
-      const nx = Math.max(14, Math.min(maxX, origLeft + dx));
-      const ny = Math.max(64, Math.min(maxY, origTop + dy));
+      const { minX, maxX, minY, maxY } = getFabBounds();
+      const nx = Math.max(minX, Math.min(maxX, origLeft + dx));
+      const ny = Math.max(minY, Math.min(maxY, origTop + dy));
       $mobileFab.style.left = `${nx}px`;
       $mobileFab.style.top = `${ny}px`;
     });
@@ -1664,11 +1655,11 @@
       }
 
       if (moved) {
-        const fabW = $mobileFab.offsetWidth || 44;
+        const { fabW, minX, maxX } = getFabBounds();
         const curLeft = parseFloat($mobileFab.style.left) || 0;
         const curTop = parseFloat($mobileFab.style.top) || 0;
         const side = (curLeft + fabW / 2 < window.innerWidth / 2) ? 'left' : 'right';
-        const snapLeft = side === 'left' ? 14 : Math.max(14, window.innerWidth - fabW - 14);
+        const snapLeft = side === 'left' ? minX : maxX;
         fabPos = {
           customized: true,
           side,

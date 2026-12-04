@@ -42,6 +42,10 @@ button {
   color: inherit;
 }
 
+.hidden {
+  display: none !important;
+}
+
 /* Presentation Toolbar */
 .pres-toolbar {
   position: sticky;
@@ -57,10 +61,6 @@ button {
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-warm);
-}
-
-.pres-toolbar.hidden {
-  display: none;
 }
 
 .toolbar-left {
@@ -151,20 +151,12 @@ button {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.show-tb-pill.hidden {
-  display: none;
-}
-
 /* Single-Phone Switcher */
 .phone-switcher {
   display: flex;
   justify-content: center;
   gap: 8px;
   padding: 10px 16px 4px;
-}
-
-.phone-switcher.hidden {
-  display: none;
 }
 
 .switch-pill {
@@ -193,10 +185,6 @@ button {
   border-radius: 50%;
   background: var(--amber);
   box-shadow: 0 0 0 2px #fff;
-}
-
-.unread-dot.hidden {
-  display: none;
 }
 
 /* Stage */
@@ -288,25 +276,6 @@ button {
   flex-shrink: 0;
   letter-spacing: var(--ls-base);
   line-height: var(--lh-base);
-}
-
-#customer-phone[data-type-mode="standard"] {
-  --fs-xs: 13px;
-  --fs-sm: 15px;
-  --fs-body: 17px;
-  --fs-lg: 19px;
-  --fs-xl: 22px;
-  --fs-cta: 17px;
-  --h-cta: 52px;
-  --fs-btn-sm: 15px;
-  --h-btn-sm: 44px;
-  --fs-chip: 15px;
-  --h-chip: 40px;
-  --sz-step: 36px;
-  --fs-step: 18px;
-  --fs-qty: 16px;
-  --ls-base: 0.02em;
-  --lh-base: 1.45;
 }
 
 #customer-phone[data-type-mode="large"] {
@@ -455,17 +424,20 @@ button {
 }
 
 /* Top Headers */
-.cust-header {
+.cust-header,
+.merch-topbar {
   min-height: 56px;
-  height: auto;
-  padding: 8px 16px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
   flex-shrink: 0;
+}
+
+.cust-header {
+  padding: 8px 16px;
+  gap: 8px;
 }
 
 .cust-header-title {
@@ -521,16 +493,8 @@ button {
 }
 
 .merch-topbar {
-  min-height: 56px;
-  height: auto;
   padding: 8px 14px;
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--text-primary);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 6px;
-  flex-shrink: 0;
 }
 
 .printer-pill {
@@ -561,40 +525,25 @@ button {
   white-space: nowrap;
 }
 
-.shop-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--brand);
-  border: 1.5px solid var(--text-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 900;
-}
-
 /* Scrollable Body */
-.phone-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 16px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-warm) transparent;
-}
-
+.phone-body,
 .merch-body {
   flex: 1;
   overflow-y: auto;
-  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
   scrollbar-width: thin;
   scrollbar-color: var(--border-warm) transparent;
+}
+
+.phone-body {
+  padding: 16px 20px;
+  gap: 14px;
+}
+
+.merch-body {
+  padding: 14px 16px;
+  gap: 12px;
 }
 
 /* Badges & Pills */
@@ -638,44 +587,39 @@ button {
   border: 1px solid var(--border-warm);
 }
 
-.pill-subtle {
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
+/* Cards */
+.card,
+.card-amber,
+.card-green-border,
+.card-brand-border,
+.card-subtle {
+  border-radius: 16px;
+  padding: 14px;
 }
 
-/* Cards */
 .card {
   background: var(--bg-surface);
   border: 1.5px solid var(--border-warm);
-  border-radius: 16px;
-  padding: 14px;
 }
 
 .card-amber {
   background: var(--amber-bg);
   border: 1.5px solid var(--amber-border);
-  border-radius: 16px;
-  padding: 14px;
 }
 
 .card-green-border {
   background: var(--bg-surface);
   border: 2px solid var(--green);
-  border-radius: 16px;
-  padding: 14px;
 }
 
 .card-brand-border {
   background: var(--bg-surface);
   border: 2px solid var(--brand);
-  border-radius: 16px;
-  padding: 14px;
 }
 
 .card-subtle {
   background: var(--bg-subtle);
   border: 1.5px dashed var(--border-warm);
-  border-radius: 16px;
   padding: 16px;
 }
 
@@ -740,12 +684,11 @@ button {
   border: 1.5px solid var(--border-warm);
 }
 
-.line-badge {
+.line-badge,
+.guest-badge {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: var(--green);
-  color: #fff;
   font-size: var(--fs-xs);
   font-weight: 900;
   display: flex;
@@ -754,18 +697,14 @@ button {
   flex-shrink: 0;
 }
 
+.line-badge {
+  background: var(--green);
+  color: #fff;
+}
+
 .guest-badge {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
   background: var(--bg-subtle);
-  font-size: var(--fs-xs);
-  font-weight: 900;
   color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
 
 .auth-info {
@@ -845,13 +784,6 @@ button {
   color: #fff;
   border-color: #145832;
   box-shadow: 0 2px 0 #145832;
-}
-
-.cta-btn-dark {
-  background: var(--text-primary);
-  color: #fff;
-  border-color: var(--text-primary);
-  box-shadow: none;
 }
 
 .footer-meta {
@@ -1080,12 +1012,6 @@ button {
   color: var(--text-primary);
 }
 
-.chip.disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  text-decoration: line-through;
-}
-
 .summary-row {
   display: flex;
   align-items: center;
@@ -1093,16 +1019,6 @@ button {
   gap: 8px;
   font-size: var(--fs-sm);
   font-weight: 700;
-}
-
-.summary-price {
-  font-size: var(--fs-lg);
-  font-weight: 900;
-  color: var(--amber);
-  white-space: nowrap;
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
 }
 
 /* Ticket & Barcode */
@@ -1305,7 +1221,6 @@ button {
 
 /* Merchant Tab Bar */
 .merch-tabbar {
-  height: auto;
   padding: 12px 10px 10px;
   background: rgba(255, 255, 255, 0.96);
   border-top: 1px solid var(--border-warm);
@@ -1508,12 +1423,6 @@ button {
   }
 }
 
-
-.hint-switch-btn:active {
-  transform: scale(0.985);
-  background: var(--brand-soft);
-}
-
 /* Mobile Draggable Switcher FAB & Bottom Sheet */
 @keyframes mobileDotPulse {
   0%, 100% { transform: scale(1); opacity: 1; }
@@ -1541,11 +1450,7 @@ button {
   user-select: none;
   -webkit-user-select: none;
   right: calc(14px + env(safe-area-inset-right, 0px));
-  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-}
-
-.mobile-fab.hidden {
-  display: none;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
 }
 
 .mobile-fab.dragging {
@@ -1569,10 +1474,6 @@ button {
   animation: mobileDotPulse 1.8s infinite;
 }
 
-.mobile-fab-dot.hidden {
-  display: none;
-}
-
 .mobile-sheet-backdrop {
   position: fixed;
   inset: 0;
@@ -1580,11 +1481,7 @@ button {
   background: rgba(45, 20, 8, 0.48);
   display: flex;
   align-items: flex-end;
-  padding: 12px calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
-}
-
-.mobile-sheet-backdrop.hidden {
-  display: none;
+  padding: 12px calc(12px + env(safe-area-inset-right, 0px)) max(20px, calc(12px + env(safe-area-inset-bottom, 0px))) calc(12px + env(safe-area-inset-left, 0px));
 }
 
 .mobile-sheet-card {
@@ -1711,18 +1608,18 @@ button {
     display: none !important;
   }
 
-  .cust-header {
-    height: auto;
+  .cust-header,
+  .merch-topbar {
     min-height: calc(56px + env(safe-area-inset-top, 0px));
-    padding: calc(8px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 8px calc(16px + env(safe-area-inset-left, 0px));
     gap: 8px;
   }
 
+  .cust-header {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 8px calc(16px + env(safe-area-inset-left, 0px));
+  }
+
   .merch-topbar {
-    height: auto;
-    min-height: calc(56px + env(safe-area-inset-top, 0px));
     padding: calc(8px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 8px calc(14px + env(safe-area-inset-left, 0px));
-    gap: 8px;
   }
 
   .phone-body,
@@ -1733,7 +1630,7 @@ button {
   }
 
   .bottom-bar {
-    padding: 12px calc(16px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    padding: 12px calc(16px + env(safe-area-inset-right, 0px)) max(20px, calc(12px + env(safe-area-inset-bottom, 0px))) calc(16px + env(safe-area-inset-left, 0px));
   }
 
   .bottom-bar.bottom-bar-empty {
@@ -1741,8 +1638,7 @@ button {
   }
 
   .merch-tabbar {
-    height: auto;
-    padding: 12px calc(10px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+    padding: 12px calc(10px + env(safe-area-inset-right, 0px)) max(20px, calc(12px + env(safe-area-inset-bottom, 0px))) calc(10px + env(safe-area-inset-left, 0px));
   }
 
   .phone-toast {
@@ -1758,7 +1654,7 @@ button {
   }
 
   .sheet-backdrop {
-    padding: 12px calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+    padding: 12px calc(12px + env(safe-area-inset-right, 0px)) max(20px, calc(12px + env(safe-area-inset-bottom, 0px))) calc(12px + env(safe-area-inset-left, 0px));
   }
 }
 
@@ -2003,18 +1899,19 @@ button {
 }
 
 /* Semantic Typography Utilities */
-.t-hero-title {
-  font-size: var(--fs-xl);
-  font-weight: 900;
-  color: var(--text-primary);
-  line-height: 1.25;
-}
-
+.t-hero-title,
 .t-ready-title {
   font-size: var(--fs-xl);
   font-weight: 900;
-  color: var(--green);
   line-height: 1.25;
+}
+
+.t-hero-title {
+  color: var(--text-primary);
+}
+
+.t-ready-title {
+  color: var(--green);
 }
 
 .t-option-title {
@@ -2038,56 +1935,48 @@ button {
   line-height: var(--lh-base);
 }
 
-.t-body-sub,
 .t-sub {
   font-size: var(--fs-sm);
   color: var(--text-secondary);
   line-height: var(--lh-base);
 }
 
-.t-sub-strong {
+.t-sub-primary,
+.t-sub-amber,
+.t-sub-green {
   font-size: var(--fs-sm);
   font-weight: 700;
-  color: var(--text-secondary);
   line-height: var(--lh-base);
 }
 
 .t-sub-primary {
-  font-size: var(--fs-sm);
-  font-weight: 700;
   color: var(--text-primary);
-  line-height: var(--lh-base);
 }
 
 .t-sub-amber {
-  font-size: var(--fs-sm);
-  font-weight: 700;
   color: var(--amber);
-  line-height: var(--lh-base);
 }
 
 .t-sub-green {
-  font-size: var(--fs-sm);
-  font-weight: 700;
   color: var(--green);
-  line-height: var(--lh-base);
+}
+
+.t-meta,
+.t-meta-amber,
+.t-meta-green {
+  font-size: var(--fs-xs);
+  font-weight: 700;
 }
 
 .t-meta {
-  font-size: var(--fs-xs);
-  font-weight: 700;
   color: var(--text-secondary);
 }
 
 .t-meta-amber {
-  font-size: var(--fs-xs);
-  font-weight: 700;
   color: var(--amber);
 }
 
 .t-meta-green {
-  font-size: var(--fs-xs);
-  font-weight: 700;
   color: var(--green);
 }
 
