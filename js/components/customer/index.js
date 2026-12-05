@@ -26,6 +26,8 @@ import {
   renderStep05Done
 } from './stepTicket.js';
 
+let lastViewKey = null;
+
 export function renderCustomerPhone(state, { $custPhone, $capCust }) {
   const totals = computeTotals(state.qty, state.soldOut);
   const step = state.custStep;
@@ -65,7 +67,22 @@ export function renderCustomerPhone(state, { $custPhone, $capCust }) {
 
   const toastHTML = state.custToast ? `<div class="phone-toast">${state.custToast}</div>` : '';
 
+  const viewKey = isClosedBrowsing
+    ? 'Closed'
+    : step === 'Step02' || step === 'Step02SoldOut'
+      ? 'Step02'
+      : step === 'Step03LinePay' || step === 'Step03Cash'
+        ? 'Step03'
+        : step;
+  const prevBody = $custPhone.querySelector('.phone-body');
+  const prevScrollTop = prevBody && viewKey === lastViewKey ? prevBody.scrollTop : 0;
+
   $custPhone.innerHTML = `${statusBarHTML()}${view.headerHTML}<div class="phone-body">${view.bodyHTML}</div>${view.bottomHTML}${overlayHTML}${toastHTML}`;
+  if (prevScrollTop > 0) {
+    const nextBody = $custPhone.querySelector('.phone-body');
+    if (nextBody) nextBody.scrollTop = prevScrollTop;
+  }
+  lastViewKey = viewKey;
   $capCust.textContent = step;
 }
 

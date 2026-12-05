@@ -7,6 +7,7 @@
 .stage-wrap {
   width: 100%;
   min-height: calc(100vh - 52px);
+  min-height: calc(100dvh - 52px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -16,10 +17,12 @@
 
 .stage-wrap.toolbar-hidden {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .stage-wrap.single-mode {
   min-height: calc(100vh - 104px);
+  min-height: calc(100dvh - 104px);
 }
 
 .dual-stage {

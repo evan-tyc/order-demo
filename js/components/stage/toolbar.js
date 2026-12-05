@@ -22,6 +22,8 @@ export function bindToolbarEvents(dom) {
   dom.$btnShowTb.addEventListener('click', () => setToolbarHidden(false));
 
   window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
     if (e.key === 'h' || e.key === 'H') {
       toggleToolbarHidden();
     }

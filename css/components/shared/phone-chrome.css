@@ -271,7 +271,6 @@
   .phone-body,
   .merch-body {
     padding: 14px calc(16px + env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
-    -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
   }
 

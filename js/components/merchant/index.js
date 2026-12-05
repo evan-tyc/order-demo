@@ -34,6 +34,9 @@ import { renderPickupTab } from './pickupTab.js';
 import { renderFastPosTab } from './fastPosTab.js';
 import { renderMerchantOverlay } from './overlays.js';
 
+let lastActiveGroup = null;
+let lastOverlay = null;
+
 export function renderMerchantPhone(state, { $merchPhone, $capMerch }) {
   const { totalPrice, qtys } = computeTotals(state.qty, state.soldOut);
   const tab = state.merchTab;
@@ -117,7 +120,24 @@ export function renderMerchantPhone(state, { $merchPhone, $capMerch }) {
   const toastHTML = state.merchToast ? `<div class="phone-toast">${state.merchToast}</div>` : '';
   const isFastPosTab = tab === 'Tab4FastPOS' || tab === 'Tab4SoldOut';
 
+  const prevBody = $merchPhone.querySelector('.merch-body');
+  const prevBodyScrollTop = prevBody && activeGroup === lastActiveGroup ? prevBody.scrollTop : 0;
+  const prevSheet = $merchPhone.querySelector('.sheet-card');
+  const prevSheetScrollTop = prevSheet && state.merchOverlay && state.merchOverlay === lastOverlay
+    ? prevSheet.scrollTop
+    : 0;
+
   $merchPhone.innerHTML = `${statusBarHTML()}${topBarHTML}<div class="merch-body${isFastPosTab ? ' pos-compact' : ''}">${bodyHTML}</div>${tabBarHTML}${overlayHTML}${snackbarHTML}${toastHTML}`;
+  if (prevBodyScrollTop > 0) {
+    const nextBody = $merchPhone.querySelector('.merch-body');
+    if (nextBody) nextBody.scrollTop = prevBodyScrollTop;
+  }
+  if (prevSheetScrollTop > 0) {
+    const nextSheet = $merchPhone.querySelector('.sheet-card');
+    if (nextSheet) nextSheet.scrollTop = prevSheetScrollTop;
+  }
+  lastActiveGroup = activeGroup;
+  lastOverlay = state.merchOverlay;
   $capMerch.textContent = tab;
 }
 
